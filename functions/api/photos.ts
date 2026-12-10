@@ -5,6 +5,8 @@ interface Env {
   PHOTOGRAPHY: R2Bucket;
 }
 
+type PhotoCategory = 'animal' | 'plant' | 'flower' | 'people' | 'landscape' | 'architecture' | 'food' | 'yun' | 'sky' | 'lake' | 'client' | 'music' | 'museum' | 'dog' | 'cat' | 'christmas' | 'other';
+
 interface PhotoData {
   key: string;
   url: string;
@@ -12,6 +14,9 @@ interface PhotoData {
   alt: string;
   artist: string;
   season: string;
+  category: PhotoCategory;
+  forSale: boolean;
+  showInGallery: boolean;
 }
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
@@ -43,10 +48,18 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         alt: customMeta.alt || filename,
         artist: customMeta.artist || 'Yun Wu',
         season: customMeta.season || 'Fall 2024',
+        category: (customMeta.category as PhotoCategory) || 'other',
+        forSale: customMeta.forSale === 'true',
+        // Default to showing in gallery unless explicitly set to 'false'
+        showInGallery: customMeta.showInGallery !== 'false',
       };
     });
 
-    return new Response(JSON.stringify(photos), {
+    // Send only photos the page can show (gallery or shop). A photo with neither flag is
+    // hidden, so it shouldn't leave the server at all.
+    const visible = photos.filter((p) => p.showInGallery || p.forSale);
+
+    return new Response(JSON.stringify(visible), {
       headers: {
         'Content-Type': 'application/json',
         'Cache-Control': 'public, max-age=120',

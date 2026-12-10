@@ -16,5 +16,11 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      // No manual chunks: with them, React's shared runtime landed in the Three.js chunk,
+      // so every page (home included) preloaded ~1 MB of Three.js. Left to itself, Rollup
+      // keeps Three.js with the lazy Project Flow page, the only page that uses it.
+      chunkSizeWarningLimit: 1200,
+    },
   };
 });

@@ -137,7 +137,7 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ phases, expandedPhase, on
   // Update ref positions in useEffect (not during render)
   useEffect(() => {
     cardPositions.forEach((pos, index) => {
-      const posRef = cardPositionsRef.current[index];
+      const posRef = cardPositionsRef.current.at(index);
       if (posRef) {
         posRef.set(pos.x, pos.y, pos.z);
       }
@@ -146,12 +146,26 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ phases, expandedPhase, on
 
   return (
     <group ref={groupRef}>
+      {/* Back layer - 2x bigger and lighter */}
+      <mesh position={[0, 0, 0]}>
+        <sphereGeometry args={[0.26, 64, 64]} />
+        <meshStandardMaterial
+          color="#ff6b6b"
+          emissive="#ff6b6b"
+          emissiveIntensity={0.3}
+          metalness={0.1}
+          roughness={0.9}
+          transparent
+          opacity={0.3}
+        />
+      </mesh>
+
       {/* Central Orb - Simple matte sphere - half size */}
       <mesh ref={orbRef} position={[0, 0, 0]}>
         <sphereGeometry args={[0.175, 64, 64]} />
         <meshStandardMaterial
           color="#ff6b6b"
-          emissive="#ff4d8f"
+          emissive="#ff6b6b"
           emissiveIntensity={0.5}
           metalness={0.1}
           roughness={0.8}
@@ -161,12 +175,12 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ phases, expandedPhase, on
       {/* Outer glow sphere */}
       <mesh position={[0, 0, 0]}>
         <sphereGeometry args={[0.225, 32, 32]} />
-        <meshBasicMaterial color="#ffb3d9" transparent opacity={0.15} />
+        <meshBasicMaterial color="#ff6b6b" transparent opacity={0.2} />
       </mesh>
 
       {/* Connecting Lines and Phase Cards */}
       {phases.map((phase, index) => {
-        const pos = cardPositions[index];
+        const pos = cardPositions.at(index);
         if (!pos) return null;
 
         const { x, y, z } = pos;
@@ -178,7 +192,7 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ phases, expandedPhase, on
               start={[0, 0, 0]}
               end={[x * 0.85, y * 0.85, z * 0.85]}
               color="#ff6b6b"
-              glowColor="#ff99cc"
+              glowColor="#ff6b6b"
               index={index}
             />
 
@@ -188,8 +202,8 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ phases, expandedPhase, on
               center
               distanceFactor={8}
               zIndexRange={[
-                (cardOpacities[index] ?? 1) < 0.5 ? 0 : 100,
-                (cardOpacities[index] ?? 1) < 0.5 ? 0 : 100,
+                (cardOpacities.at(index) ?? 1) < 0.5 ? 0 : 100,
+                (cardOpacities.at(index) ?? 1) < 0.5 ? 0 : 100,
               ]}
               style={{
                 transition: 'all 0.3s',
@@ -207,24 +221,35 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ phases, expandedPhase, on
                   setHoveredIndex(null);
                 }}
                 className={`
-                  cursor-pointer rounded-md border shadow-md hover:shadow-xl
-                  ${expandedPhase === index ? 'border-coral shadow-2xl' : 'border-gray-200 hover:border-coral'}
+                  cursor-pointer rounded-md border
                   transition-all duration-300
-                  ${expandedPhase === index ? 'w-80 p-4' : 'px-2 py-1'}
+                  ${expandedPhase === index ? 'w-80 p-5' : 'px-3 py-2'}
                 `}
                 style={{
                   transform:
                     expandedPhase === index
                       ? 'scale(1.1)'
                       : hoveredIndex === index
-                        ? 'scale(1.03)'
+                        ? 'scale(1.05)'
                         : 'scale(1)',
                   backgroundColor:
                     expandedPhase === index
                       ? '#ffffff'
-                      : `hsl(${350 + (index % 5) * 5}, 100%, ${98 - (index % 5)}%)`, // Subtle phase-based tints
-                  opacity: cardOpacities[index] ?? 1,
-                  transition: 'opacity 0.3s ease-out',
+                      : hoveredIndex === index
+                        ? 'rgba(255, 107, 107, 0.15)'
+                        : 'rgba(255, 107, 107, 0.08)',
+                  borderColor:
+                    expandedPhase === index
+                      ? 'rgba(255, 107, 107, 0.6)'
+                      : hoveredIndex === index
+                        ? 'rgba(255, 107, 107, 0.6)'
+                        : 'rgba(255, 107, 107, 0.2)',
+                  opacity: cardOpacities.at(index) ?? 1,
+                  transition: 'all 0.3s ease-out',
+                  boxShadow:
+                    hoveredIndex === index || expandedPhase === index
+                      ? '0 6px 20px rgba(255, 107, 107, 0.25)'
+                      : '0 4px 12px rgba(255, 107, 107, 0.1)',
                 }}
               >
                 {/* Phase Number Badge - Only show when expanded */}
@@ -238,7 +263,7 @@ const OrbitalSystem: React.FC<OrbitalSystemProps> = ({ phases, expandedPhase, on
                 <h3
                   className={`
                   font-sans font-medium ${COLORS.coral} whitespace-nowrap
-                  ${expandedPhase === index ? 'text-lg mb-2' : 'text-xs leading-tight'}
+                  ${expandedPhase === index ? 'text-lg mb-2' : 'text-sm leading-tight'}
                   transition-all duration-300
                 `}
                 >
@@ -291,7 +316,7 @@ const AnimatedLine: React.FC<{
 
   return (
     <mesh ref={tubeRef} geometry={tubeGeometry}>
-      <meshBasicMaterial color={color} transparent opacity={0.5} />
+      <meshBasicMaterial color={color} transparent opacity={0.15} />
     </mesh>
   );
 };

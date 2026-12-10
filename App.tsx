@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { lookup } from './utils/lookup';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { BrowserRouter, useLocation, useNavigate, Routes, Route } from 'react-router-dom';
 import Splash from './components/Splash';
 import MainContent from './components/MainContent';
@@ -7,9 +8,17 @@ import {
   BubbleCollisionProvider,
   useGlobalWobbleCollision,
 } from './components/BubbleCollisionContext';
-import { PhotoManager } from './components/admin/PhotoManager';
+// Loaded only when needed, so they aren't part of every page's first download
+const ChatWidget = lazy(() => import('./components/chat/ChatWidget'));
+const PhotoManager = lazy(() =>
+  import('./components/admin/PhotoManager').then((m) => ({ default: m.PhotoManager }))
+);
+const ChatLogs = lazy(() =>
+  import('./components/admin/ChatLogs').then((m) => ({ default: m.ChatLogs }))
+);
 import { WeatherProvider } from './components/weather/WeatherContext';
 import WeatherSystem from './components/weather/WeatherSystem';
+import NightCloudCanvas from './components/weather/NightCloudCanvas';
 import { ViewState } from './types';
 import { SCROLL_THRESHOLDS } from './constants';
 
@@ -22,21 +31,25 @@ const viewToPath: Record<ViewState, string> = {
   [ViewState.PHOTOGRAPHY]: '/photography',
   [ViewState.DESIGN]: '/design',
   [ViewState.VIDEO]: '/video',
+  [ViewState.TIME]: '/time',
+  [ViewState.GAME]: '/game',
+  [ViewState.EYE_CARE]: '/eye-care',
+  [ViewState.MATH]: '/math',
+  [ViewState.WRITING_LAB]: '/writing-lab',
+  [ViewState.TROUBLE_MAKER]: '/trouble-maker',
 };
 
 const getViewFromPath = (path: string): ViewState => {
-  const entry = Object.entries(viewToPath).find(([_, p]) => p === path);
-  return entry ? (entry[0] as ViewState) : ViewState.HOME;
+  return (
+    Object.values(ViewState).find((view) => lookup(viewToPath, view) === path) ?? ViewState.HOME
+  );
 };
 
 const AppContent: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [showSplash, setShowSplash] = useState(() => {
-    const saved = sessionStorage.getItem('showSplash');
-    if (saved !== null) return saved === 'true';
-    return location.pathname === '/';
-  });
+  // Splash shows on home page, dismissed once per page load (refresh brings it back)
+  const [showSplash, setShowSplash] = useState(() => location.pathname === '/');
   const [lastScrollTime, setLastScrollTime] = useState(0);
   const [language, setLanguage] = useState<Language>(() => {
     const savedLanguage = localStorage.getItem('language');
@@ -50,56 +63,25 @@ const AppContent: React.FC = () => {
     localStorage.setItem('language', language);
   }, [language]);
 
-  useEffect(() => {
-    sessionStorage.setItem('showSplash', showSplash.toString());
-  }, [showSplash]);
-
-  // Helper to check if the event target is inside a scrollable container that isn't at the top
-  const isScrollableAndNotAtTop = (target: EventTarget | null) => {
-    if (!target || !(target instanceof HTMLElement)) return false;
-
-    // Find the closest scrollable container (in MainContent.tsx, it has overflow-y-auto)
-    const scrollableContainer = target.closest('.overflow-y-auto');
-
-    if (scrollableContainer) {
-      // If scrollTop > 0, we are scrolled down, so scrolling up should just scroll content, not show splash
-      if (scrollableContainer.scrollTop > 0) {
-        return true;
-      }
-    }
-    return false;
-  };
-
   // Handle Navigation Logic
   const handleNavigate = (view: ViewState) => {
-    const path = viewToPath[view];
+    const path = lookup(viewToPath, view);
     void navigate(path);
     if (showSplash) {
       setShowSplash(false);
     }
   };
 
-  // Scroll Handler
+  // Scroll Handler - only dismisses splash, never brings it back
   const handleWheel = useCallback(
     (e: WheelEvent) => {
+      if (!showSplash) return;
+
       const now = Date.now();
-      // Debounce scroll events to prevent jittery state flipping
       if (now - lastScrollTime < SCROLL_THRESHOLDS.WHEEL_DEBOUNCE_MS) return;
 
-      if (e.deltaY > SCROLL_THRESHOLDS.SCROLL_DOWN_THRESHOLD && showSplash) {
-        // Scrolling Down: Hide Splash
+      if (e.deltaY > SCROLL_THRESHOLDS.SCROLL_DOWN_THRESHOLD) {
         setShowSplash(false);
-        setLastScrollTime(now);
-      } else if (e.deltaY < SCROLL_THRESHOLDS.SCROLL_UP_THRESHOLD && !showSplash) {
-        // Scrolling Up
-
-        // Check if we are inside scrollable content that is NOT at the top
-        if (isScrollableAndNotAtTop(e.target)) {
-          return; // Allow default scrolling behavior inside the div
-        }
-
-        // Only show splash if we are at the top of the content
-        setShowSplash(true);
         setLastScrollTime(now);
       }
     },
@@ -113,9 +95,10 @@ const AppContent: React.FC = () => {
     setTouchStart(e.touches[0]?.clientY ?? null);
   }, []);
 
+  // Touch Handler - only dismisses splash, never brings it back
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
-      if (touchStart === null) return;
+      if (!showSplash || touchStart === null) return;
 
       const touch = e.touches[0];
       if (!touch) return;
@@ -126,19 +109,8 @@ const AppContent: React.FC = () => {
 
       if (now - lastScrollTime < SCROLL_THRESHOLDS.TOUCH_DEBOUNCE_MS) return;
 
-      if (diff > SCROLL_THRESHOLDS.SWIPE_UP_THRESHOLD && showSplash) {
-        // Swipe Up (Scroll Down equivalent): Hide Splash
+      if (diff > SCROLL_THRESHOLDS.SWIPE_UP_THRESHOLD) {
         setShowSplash(false);
-        setLastScrollTime(now);
-      } else if (diff < SCROLL_THRESHOLDS.SWIPE_DOWN_THRESHOLD && !showSplash) {
-        // Swipe Down (Scroll Up equivalent): Show Splash
-
-        // Check if internal content is scrolled down
-        if (isScrollableAndNotAtTop(e.target)) {
-          return;
-        }
-
-        setShowSplash(true);
         setLastScrollTime(now);
       }
     },
@@ -162,9 +134,12 @@ const AppContent: React.FC = () => {
     <BubbleCollisionProvider>
       <WobbleCollisionDetector />
       <WeatherProvider>
-        <div className="relative w-full min-h-screen bg-offwhite text-darkgray font-sans selection:bg-coral selection:text-white overflow-hidden">
+        <div className="relative w-full min-h-screen bg-offwhite dark:bg-dark-bg text-darkgray dark:text-dark-text font-sans selection:bg-coral selection:text-white overflow-hidden">
           {/* Weather canvas overlay — z-30, pointer-events: none */}
           <WeatherSystem />
+
+          {/* Night dark-cloud atmosphere overlay — z-40, pointer-events: none */}
+          <NightCloudCanvas />
 
           {/* Overlay Splash Screen — z-50 */}
           <Splash
@@ -189,6 +164,11 @@ const AppContent: React.FC = () => {
 
           {/* Floating eBay Store Bubble */}
           <FloatingBubble />
+
+          {/* AI Chat Widget */}
+          <Suspense fallback={null}>
+            <ChatWidget language={language} />
+          </Suspense>
         </div>
       </WeatherProvider>
     </BubbleCollisionProvider>
@@ -205,7 +185,22 @@ const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/admin/*" element={<PhotoManager />} />
+        <Route
+          path="/admin/chat-logs"
+          element={
+            <Suspense fallback={null}>
+              <ChatLogs />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={null}>
+              <PhotoManager />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<AppContent />} />
       </Routes>
     </BrowserRouter>

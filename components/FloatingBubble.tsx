@@ -18,7 +18,8 @@ const FloatingBubble: React.FC = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [localIsDragging, setLocalIsDragging] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
-  const [position, setPosition] = useState({ x: INITIAL_OFFSET, y: INITIAL_OFFSET * 3 + 16 });
+  // Position bubble above the chat window (chat is 300px tall + 24px from bottom = 324px, add padding)
+  const [position, setPosition] = useState({ x: INITIAL_OFFSET, y: 340 });
 
   // Get context for broadcasting position
   const { setBubblePos, setIsDragging } = useBubbleCollision();
@@ -256,7 +257,7 @@ const FloatingBubble: React.FC = () => {
   return (
     <div
       ref={bubbleRef}
-      className="fixed z-50"
+      className={`fixed z-50 ${!localIsDragging ? 'animate-bubble-pulse' : ''}`}
       style={{
         right: position.x,
         bottom: position.y,
@@ -265,11 +266,10 @@ const FloatingBubble: React.FC = () => {
       onMouseDown={handleMouseDown}
       onTouchStart={handleTouchStart}
     >
-      {/* Breathing glow */}
-      <div
-        className="absolute -inset-1 rounded-full bg-coral/25 animate-pulse"
-        style={{ animationDuration: '2s' }}
-      />
+      {/* Outer glow - always visible when not dragging */}
+      {!localIsDragging && (
+        <div className="absolute -inset-3 rounded-full bg-coral/25" />
+      )}
 
       <a
         href="https://www.ebay.com/usr/solarheart-studio"

@@ -2,9 +2,14 @@
 // GET /api/admin/photos - List all photos with metadata
 // PUT /api/admin/photos - Update metadata for a specific photo
 
+import { validateAdminAuth } from './_auth';
+
 interface Env {
   PHOTOGRAPHY: R2Bucket;
+  ADMIN_API_KEY?: string;
 }
+
+type PhotoCategory = 'animal' | 'plant' | 'flower' | 'people' | 'landscape' | 'architecture' | 'food' | 'yun' | 'sky' | 'lake' | 'client' | 'music' | 'museum' | 'dog' | 'cat' | 'christmas' | 'other';
 
 interface PhotoData {
   key: string;
@@ -13,6 +18,9 @@ interface PhotoData {
   alt: string;
   artist: string;
   season: string;
+  category: PhotoCategory;
+  forSale: boolean;
+  showInGallery: boolean;
   size: number;
   uploaded: string;
 }
@@ -23,10 +31,19 @@ interface UpdateRequest {
   alt?: string;
   artist?: string;
   season?: string;
+  category?: PhotoCategory;
+  forSale?: boolean;
+  showInGallery?: boolean;
 }
 
 // GET: List all photos with their metadata
 export const onRequestGet: PagesFunction<Env> = async (context) => {
+  // Validate admin authentication
+  const auth = validateAdminAuth(context.request, context.env);
+  if (!auth.valid) {
+    return auth.error!;
+  }
+
   try {
     const listed = await context.env.PHOTOGRAPHY.list({
       prefix: 'public/images/',
@@ -47,6 +64,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
           alt: customMeta.alt || filename,
           artist: customMeta.artist || '',
           season: customMeta.season || '',
+          category: (customMeta.category as PhotoCategory) || 'other',
+          forSale: customMeta.forSale === 'true',
+          showInGallery: customMeta.showInGallery !== 'false', // Default to true
           size: obj.size,
           uploaded: obj.uploaded.toISOString(),
         };
@@ -70,6 +90,12 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 // PUT: Update metadata for a specific photo
 // R2 doesn't support direct metadata updates, so we copy the object with new metadata
 export const onRequestPut: PagesFunction<Env> = async (context) => {
+  // Validate admin authentication
+  const auth = validateAdminAuth(context.request, context.env);
+  if (!auth.valid) {
+    return auth.error!;
+  }
+
   try {
     const body: UpdateRequest = await context.request.json();
 
@@ -98,6 +124,9 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
       ...(body.alt !== undefined && { alt: body.alt }),
       ...(body.artist !== undefined && { artist: body.artist }),
       ...(body.season !== undefined && { season: body.season }),
+      ...(body.category !== undefined && { category: body.category }),
+      ...(body.forSale !== undefined && { forSale: String(body.forSale) }),
+      ...(body.showInGallery !== undefined && { showInGallery: String(body.showInGallery) }),
     };
 
     // Copy the object back to itself with updated metadata

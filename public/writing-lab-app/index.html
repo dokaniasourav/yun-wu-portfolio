@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Writing Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap">
+<style>
+/* Type and colour follow the rest of yunwustudio.com (About, Eye Care), not a scale of its own:
+     30px light   page title          (Eye Care "Eye Care Training")
+     24px         section titles      (About h3)
+     20px light   card titles         (Eye Care cards)
+     18px light   body text, gray-600 (TYPOGRAPHY.bodySmall: text-lg font-light leading-loose)
+     16px         secondary text
+     14px         labels: uppercase + wide tracking, gray-400 (TYPOGRAPHY.small)
+   Nothing smaller than 14px. Inter only. Cards and callouts copy Eye Care / About:
+   white cards with a gray-100 border and rounded-xl; quote box gray-50 with a coral left rule.
+   Shown inside an iframe sized to its content (components/WritingLab.tsx), so the
+   timer bar cannot use position:fixed there — see placeBar() in the script. */
+[hidden]{display:none!important}
+/* ---- two languages: each text is written as <span class="zh"> + <span class="en"> ---- */
+html[lang="en"] .zh{display:none!important}
+html:not([lang="en"]) .en{display:none!important}
+img{max-width:100%}
+:root{
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#ffffff; --card:#ffffff; --soft:#f9fafb;
+  --fg:#111827; --text:#4b5563; --muted:#6b7280; --faint:#9ca3af;
+  --line:#f3f4f6; --line2:#e5e7eb;
+  --coral:#ff6b6b; --coral-soft:rgba(255,107,107,.08); --on-coral:#ffffff;
+  --ok:#2f7d55; --ok-soft:rgba(47,125,85,.08); --miss:#c2561a; --miss-soft:rgba(194,86,26,.08);
+  --font:'Inter',"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#18181a; --card:#221f21; --soft:#221f21;
+  --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --faint:#a8a3a5;
+  --line:#333033; --line2:#333033; --coral-soft:rgba(255,107,107,.12);
+  --ok:#6ec898; --ok-soft:rgba(110,200,152,.12); --miss:#ef9053; --miss-soft:rgba(239,144,83,.12);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#18181a; --card:#221f21; --soft:#221f21;
+  --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --faint:#a8a3a5;
+  --line:#333033; --line2:#333033; --coral-soft:rgba(255,107,107,.12);
+  --ok:#6ec898; --ok-soft:rgba(110,200,152,.12); --miss:#ef9053; --miss-soft:rgba(239,144,83,.12);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:18px;font-weight:300;line-height:1.9;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px 64px}
+.wrap{max-width:860px;margin:0 auto}
+strong,b{font-weight:500;color:var(--fg)}
+p{margin:0 0 16px}
+a{color:var(--coral);text-decoration:none;font-weight:400}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+
+/* ---- head ---- */
+h1{font-size:30px;font-weight:300;color:var(--fg);margin:0;text-align:center;line-height:1.3}
+/* First sentence matches the Gallery intro: 20px (24px from a 768px-wide window,
+   i.e. this frame ~636px wide), light, gray-500, flush with the top of the content box. */
+.intro{text-align:center;margin:0 0 48px;color:var(--muted);font-size:20px;font-weight:300;line-height:1.625}
+@media (min-width:636px){.intro{font-size:24px}}
+/* Full width like the Gallery intro: break out of .wrap and the body padding to the whole frame. */
+.intro{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+html.framed body{padding-top:0}
+.intro b{color:var(--coral);font-weight:500}   /* same as the Math page */
+
+/* ---- sections ---- */
+.eyebrow{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);line-height:1.5;
+  margin:72px 0 6px}
+h2{font-size:24px;font-weight:400;color:var(--fg);line-height:1.4;margin:0 0 6px}
+h2 + .sub{margin:0 0 24px}
+h3{font-size:20px;font-weight:400;color:var(--fg);line-height:1.4;margin:40px 0 12px}
+
+/* ---- tiers ---- */
+.tiers{display:grid;gap:20px;margin:24px 0 32px}
+.tier{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
+  transition:box-shadow .3s,border-color .3s,transform .3s}
+/* Hover: the card lights up in coral. Chosen (click): coral outline, tinted head, ✓ by its tag.
+   Standard is chosen until you pick another; the pick is remembered. */
+.tier:hover{box-shadow:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.06);border-color:var(--coral);transform:translateY(-2px)}
+.tier:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+.tier.chosen{border-color:var(--coral);box-shadow:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.06)}
+.tier .tier-head{transition:background .3s}
+.tier.chosen .tier-head{background:var(--coral-soft)}
+.tier:hover .tier-tag,.tier.chosen .tier-tag{color:var(--coral)}
+.tier.chosen .tier-tag::after{content:" · ✓"}
+@media (prefers-reduced-motion:reduce){.tier,.tier:hover{transition:none;transform:none}}
+.tier-head{padding:24px 28px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-width:0}
+.tier-tag{flex:0 0 100%;font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);margin:0;line-height:1.5}
+.tier-time{flex:none;font-size:30px;font-weight:300;color:var(--fg);line-height:1.3;margin:0;font-variant-numeric:tabular-nums}
+.tier-who{flex:1 1 14rem;min-width:0;margin:0;font-size:16px;color:var(--muted)}
+.tier-body{padding:20px 28px 24px;border-top:1px solid var(--line)}
+.blk-h{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);margin:0 0 8px;line-height:1.5}
+.slots{display:grid;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.slots li{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:baseline;min-width:0}
+.slots li > b,.slots li > .tbtn{font-family:var(--font);font-size:14px;font-weight:500;color:var(--coral);font-variant-numeric:tabular-nums;line-height:1.5}
+.slots li > .tbtn{background:var(--coral-soft);border:1px solid transparent;border-radius:999px;padding:4px 0;cursor:pointer;text-align:center;
+  transition:background .2s,border-color .2s,color .2s}
+.slots li > .tbtn:hover{border-color:var(--coral)}
+.slots li > .tbtn[aria-pressed="true"]{background:var(--coral);color:var(--on-coral)}
+.wk{margin:0 0 20px;padding-left:20px}
+.wk li{margin-bottom:6px}
+.src{margin:6px 0 0;padding-left:0;list-style:none}
+.src li{font-size:16px;color:var(--muted);margin-bottom:2px}
+.src li::before{content:"·";color:var(--coral);font-weight:700;margin-right:8px}
+.src a{white-space:nowrap}
+.tier-note{font-size:16px;color:var(--muted);margin:0;padding-top:16px;border-top:1px solid var(--line)}
+
+/* ---- timer bar ---- */
+.tbar{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:var(--card);border-top:1px solid var(--line2);box-shadow:0 -6px 20px rgba(0,0,0,.08);
+  padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* In the site's iframe: placed by script at the bottom of the visible part of the frame. */
+html.framed .tbar{position:absolute;bottom:auto;top:0;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.tbar.done{box-shadow:inset 0 0 0 999px var(--coral-soft),0 -6px 20px rgba(0,0,0,.08);border-top-color:var(--coral)}
+.tbar-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;min-width:0}
+.tbar-task{flex:1;min-width:0;font-size:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+.tbar.done .tbar-task{color:var(--coral);font-weight:400}
+.tbar-time{font-size:24px;font-weight:300;color:var(--fg);font-variant-numeric:tabular-nums;flex:none;line-height:1.3}
+.tbar.done .tbar-time{color:var(--coral)}
+.tctl{font-family:var(--font);font-size:14px;font-weight:400;cursor:pointer;flex:none;line-height:1.5;
+  background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:8px;padding:5px 12px;transition:color .2s,border-color .2s}
+.tctl:hover{border-color:var(--coral);color:var(--coral)}
+.tctl.tone{padding:5px 9px}
+
+/* ---- callout (About's quote box) ---- */
+.today{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:22px 24px;margin:40px 0 8px}
+.today .eyebrow{margin:0 0 10px}
+.td-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.td-kind{font-family:var(--font);font-size:13px;font-weight:400;line-height:1.5;cursor:pointer;background:transparent;color:var(--muted);
+  border:1px solid var(--line2);border-radius:999px;padding:3px 11px;transition:color .2s,border-color .2s,background .2s}
+.td-kind:hover{border-color:var(--coral);color:var(--fg)}
+.td-kind[aria-pressed="true"]{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
+.td-q{font-size:21px;font-weight:300;color:var(--fg);line-height:1.6;margin:0 0 8px}
+.td-extra{font-size:16px;color:var(--muted);margin:0 0 4px}
+.td-extra:empty{display:none}
+.td-cw{font-size:16px;color:var(--muted);margin:6px 0 0}
+.td-cw b{color:var(--coral);font-weight:500}
+.td-cw:empty{display:none}
+.td-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+.td-go{font-family:var(--font);font-size:15px;font-weight:500;line-height:1.5;cursor:pointer;color:var(--coral);
+  background:var(--coral-soft);border:1px solid transparent;border-radius:999px;padding:6px 16px}
+.td-go:hover{border-color:var(--coral)}
+.td-go[aria-pressed="true"]{background:var(--coral);color:var(--on-coral)}
+.td-news{font-size:15px;color:var(--muted);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);line-height:1.8}
+.key{background:var(--soft);border-left:4px solid var(--coral);border-radius:0 8px 8px 0;padding:18px 22px;margin:28px 0}
+.key > :last-child{margin-bottom:0}
+.key p{margin-bottom:8px}
+
+/* ---- method + worked examples ---- */
+.method{margin:20px 0 28px;padding:0;list-style:none;counter-reset:m;display:grid;gap:22px}
+.method > li{counter-increment:m;display:grid;grid-template-columns:36px 1fr;gap:16px;min-width:0}
+.method > li > *{grid-column:2}
+.method > li::before{content:counter(m);grid-column:1;grid-row:1;font-size:16px;font-weight:400;color:var(--coral);
+  background:var(--coral-soft);border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
+.method p{margin:0}
+.m-when{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);line-height:1.5;margin:6px 0 2px!important}
+
+.wcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:20px;margin:16px 0 24px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;min-width:0}
+.wcard-word{font-size:20px;font-weight:400;color:var(--coral);margin:0 0 14px;line-height:1.4;overflow-wrap:anywhere}
+.wcard dl{margin:0;display:grid;gap:12px}
+.wcard dt{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);line-height:1.5}
+.wcard dd{margin:0;font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+.wcard dd.fam{font-family:var(--mono);font-size:14px}
+.wcard em{color:var(--coral);font-style:normal;font-weight:500}
+
+/* ---- word grid ---- */
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:4px 16px;margin:16px 0 24px;padding:0;list-style:none}
+.words li{font-size:16px;color:var(--fg);min-width:0;overflow-wrap:anywhere;line-height:1.8}
+
+/* ---- links & lists ---- */
+ul.links{margin:16px 0 20px;padding:0;list-style:none;display:grid;gap:16px}
+ul.links li{display:grid;gap:2px;min-width:0}
+ul.links a{overflow-wrap:anywhere}
+ul.links span{font-size:16px;color:var(--muted);line-height:1.7}
+ul.plain{margin:0 0 20px;padding-left:22px}
+ul.plain li{margin-bottom:4px}
+ul.plain em{font-style:normal;color:var(--coral)}
+
+/* ---- table ---- */
+.tbl-wrap{overflow-x:auto;margin:20px 0 24px}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:32rem}
+th{text-align:left;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:400;
+  padding:0 16px 10px 0;border-bottom:1px solid var(--line2);line-height:1.5}
+td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
+td:last-child,th:last-child{padding-right:0}
+.cat{color:var(--fg);font-weight:400;white-space:nowrap}
+.wrong,.right{font-size:16px;padding:2px 8px;border-radius:6px}
+.wrong{color:var(--miss);background:var(--miss-soft);text-decoration:line-through;text-decoration-thickness:1px}
+.right{color:var(--ok);background:var(--ok-soft)}
+
+hr{border:0;border-top:1px solid var(--line2);margin:72px 0 0}
+footer{margin-top:16px;font-size:14px;color:var(--faint)}
+
+@media (max-width:640px){
+  body{font-size:16px;line-height:1.8}
+  h1{font-size:24px}
+  h2{font-size:20px}
+  h3{font-size:18px}
+  .eyebrow{margin-top:56px}
+  .tier-head{padding:20px 20px 16px}
+  .tier-body{padding:16px 20px 20px}
+  .tier-time{font-size:24px}
+  .slots li{grid-template-columns:72px 1fr;gap:12px}
+  .wcard{padding:20px}
+}
+</style>
+<script>
+/* Pick the language before first paint, so the other language never flashes. */
+(function(){var l=(location.search.match(/[?&]lang=(en|zh)\b/)||[])[1];
+if(!l){try{var s=localStorage.getItem('language');if(s==='en'||s==='zh')l=s}catch(e){}}
+if(!l)l=/^zh/i.test(navigator.language||'')?'zh':'en';
+document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
+</script>
+<script src="/shared/chime.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="intro"><span class="zh">挑一个<b>最累的那天也做得到</b>的强度，不是你「应该」做到的那个。<b>点时间</b>开始倒计时。</span><span class="en">Pick the level you <b>can still do on your most tired day</b>, not the one you think you "should" do. <b>Tap a time</b> to start a countdown.</span></p>
+
+  <div class="tiers">
+
+    <div class="tier">
+      <div class="tier-head">
+        <p class="tier-tag">Push</p>
+        <p class="tier-time"><span class="zh">50 分钟</span><span class="en">50 min</span></p>
+        <p class="tier-who"><span class="zh">寒假、季度之间、想加速的时候</span><span class="en">Winter break, between quarters, when you want to speed up</span></p>
+      </div>
+      <div class="tier-body">
+        <p class="blk-h"><span class="zh">每天</span><span class="en">Daily</span></p>
+        <ul class="slots">
+          <li><b>20 min</b><span><span class="zh">写 <strong>200 词</strong>。</span><span class="en">Write <strong>200 words</strong>.</span></span></li>
+          <li><b>10 min</b><span><span class="zh">错题本 ＋ 把昨天批改过的那段<strong>重写一遍</strong>，不看修改稿。</span><span class="en">Mistake log + <strong>rewrite</strong> yesterday's corrected paragraph without looking at the corrections.</span></span></li>
+          <li><b>10 min</b><span><span class="zh"><a href="awl.html">AWL 单词</a>。</span><span class="en"><a href="awl.html">AWL words</a>.</span></span></li>
+          <li><b>10 min</b><span><span class="zh">读英文。</span><span class="en">Read English.</span></span></li>
+        </ul>
+        <p class="blk-h"><span class="zh">每周</span><span class="en">Weekly</span></p>
+        <ul class="wk">
+          <li><span class="zh"><strong>周日：</strong>错题本从头读一遍，找出重复出现的那几条。</span><span class="en"><strong>Sunday:</strong> read the whole mistake log and find the ones that keep coming back.</span></li>
+          <li><span class="zh"><strong>读 40 分钟真实英文，不读教材：</strong></span><span class="en"><strong>Read 40 minutes of real English, not textbooks:</strong></span>
+            <ul class="src">
+              <li><a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a> <span class="zh">— 评论区的英文最接近真实工作场景</span><span class="en">— the comments are the closest thing to English at work</span></li>
+              <li><a href="https://www.reddit.com/r/homelab/" target="_blank" rel="noopener">r/homelab</a> <span class="zh">— 看别人怎么描述一个技术问题</span><span class="en">— see how people describe a technical problem</span></li>
+              <li><a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener"><span class="zh">Tasmota 文档</span><span class="en">Tasmota docs</span></a> <span class="zh">— 短句、祈使句，最好读的一类</span><span class="en">— short, imperative sentences; the easiest kind to read</span></li>
+              <li><a href="https://community.home-assistant.io/" target="_blank" rel="noopener"><span class="zh">HA 社区</span><span class="en">HA community</span></a> <span class="zh">— 大量「我遇到了什么问题」的真实叙述</span><span class="en">— lots of real "here's the problem I ran into" stories</span></li>
+            </ul>
+          </li>
+        </ul>
+        <p class="tier-note"><span class="zh">「重写昨天改过的」是这一档最值钱的部分。被改过一遍不等于学会了，自己默写出来才算。</span><span class="en">Rewriting yesterday's corrected paragraph is the most valuable part of this level. Being corrected once isn't learning it — writing it again from memory is.</span></p>
+      </div>
+    </div>
+
+    <div class="tier rec">
+      <div class="tier-head">
+        <p class="tier-tag"><span class="zh">Standard · 推荐</span><span class="en">Standard · Recommended</span></p>
+        <p class="tier-time"><span class="zh">30 分钟</span><span class="en">30 min</span></p>
+        <p class="tier-who"><span class="zh">正常上课的日子。从这档开始。</span><span class="en">Normal school days. Start here.</span></p>
+      </div>
+      <div class="tier-body">
+        <p class="blk-h"><span class="zh">每天</span><span class="en">Daily</span></p>
+        <ul class="slots">
+          <li><b>15 min</b><span><span class="zh">写 <strong>150 词</strong>。不查词典，不用 AI。</span><span class="en">Write <strong>150 words</strong>. No dictionary, no AI.</span></span></li>
+          <li><b>5 min</b><span><span class="zh">读一遍错题本。</span><span class="en">Read through the mistake log.</span></span></li>
+          <li><b>10 min</b><span><span class="zh"><a href="awl.html">AWL 单词</a>，或读一篇英文（二选一，交替来）。</span><span class="en"><a href="awl.html">AWL words</a>, or read one English article (alternate between them).</span></span></li>
+        </ul>
+        <p class="blk-h"><span class="zh">每周</span><span class="en">Weekly</span></p>
+        <ul class="wk">
+          <li><span class="zh"><strong>周日：</strong>错题本从头读一遍，找出重复出现的那几条。</span><span class="en"><strong>Sunday:</strong> read the whole mistake log and find the ones that keep coming back.</span></li>
+          <li><span class="zh"><strong>读 20 分钟真实英文，不读教材：</strong></span><span class="en"><strong>Read 20 minutes of real English, not textbooks:</strong></span>
+            <ul class="src">
+              <li><a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a> <span class="zh">— 评论区的英文最接近真实工作场景</span><span class="en">— the comments are the closest thing to English at work</span></li>
+              <li><a href="https://www.reddit.com/r/homelab/" target="_blank" rel="noopener">r/homelab</a> <span class="zh">— 看别人怎么描述一个技术问题</span><span class="en">— see how people describe a technical problem</span></li>
+              <li><a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener"><span class="zh">Tasmota 文档</span><span class="en">Tasmota docs</span></a> <span class="zh">— 短句、祈使句，最好读的一类</span><span class="en">— short, imperative sentences; the easiest kind to read</span></li>
+              <li><a href="https://community.home-assistant.io/" target="_blank" rel="noopener"><span class="zh">HA 社区</span><span class="en">HA community</span></a> <span class="zh">— 大量「我遇到了什么问题」的真实叙述</span><span class="en">— lots of real "here's the problem I ran into" stories</span></li>
+            </ul>
+          </li>
+        </ul>
+        <p class="tier-note"><span class="zh">先在这一档做满两周。两周不断线之后，再考虑要不要升到 Push。</span><span class="en">Do this level for two full weeks first. Only after two unbroken weeks, think about moving up to Push.</span></p>
+      </div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head">
+        <p class="tier-tag">Light</p>
+        <p class="tier-time"><span class="zh">15 分钟</span><span class="en">15 min</span></p>
+        <p class="tier-who"><span class="zh">期末周、作业爆炸、生病的时候</span><span class="en">Finals week, homework overload, or when you're sick</span></p>
+      </div>
+      <div class="tier-body">
+        <p class="blk-h"><span class="zh">每天</span><span class="en">Daily</span></p>
+        <ul class="slots">
+          <li><b>10 min</b><span><span class="zh">写 <strong>100 词</strong>。不查词典，不用 AI。</span><span class="en">Write <strong>100 words</strong>. No dictionary, no AI.</span></span></li>
+          <li><b>5 min</b><span><span class="zh">读一遍错题本。只读，不改。</span><span class="en">Read through the mistake log. Just read, don't edit.</span></span></li>
+        </ul>
+        <p class="blk-h"><span class="zh">每周</span><span class="en">Weekly</span></p>
+        <ul class="wk">
+          <li><span class="zh"><strong>周日：</strong>错题本从头读一遍。</span><span class="en"><strong>Sunday:</strong> read the whole mistake log.</span></li>
+        </ul>
+        <p class="tier-note"><span class="zh">这一档唯一的目标是<strong>不断线</strong>。写得烂没关系，次数比质量重要。连续做比做得好有用。</span><span class="en">The only goal at this level is <strong>not breaking the streak</strong>. Writing badly is fine — showing up matters more than quality.</span></p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="key">
+    <p><span class="zh"><strong>所有强度共用的一条规则：写的时候不查词典、不用 AI。</strong></span><span class="en"><strong>One rule for every level: no dictionary and no AI while you write.</strong></span></p>
+    <p><span class="zh">遇到不会的词就绕过去 —— 这个「绕」就是考试时你真正需要的能力。写完之后再查、再改、再记进错题本。顺序不能反。</span><span class="en">When you don't know a word, write around it — that "writing around" is exactly the skill you need in an exam. Look things up, fix and log mistakes only after you finish. Never the other way round.</span></p>
+  </div>
+
+  <section class="today" id="today" hidden>
+    <p class="eyebrow"><span class="zh">今日题目</span><span class="en">Today's topic</span> · <span id="tdDate"></span></p>
+    <div class="td-kinds" id="tdKinds" role="group" aria-label="Topic type / 题目类型"></div>
+    <p class="td-q" id="tdQ" aria-live="polite"></p>
+    <p class="td-extra" id="tdExtra"></p>
+    <p class="td-cw" id="tdCw"></p>
+    <div class="td-btns">
+      <button type="button" class="td-go" id="tdGo" aria-pressed="false"></button>
+      <button type="button" class="tctl" id="tdNext"><span class="zh">换一个</span><span class="en">Another one</span></button>
+    </div>
+    <p class="td-news"><span class="zh"><strong>或者写今天的新闻：</strong>挑一条标题，写三段 —— 发生了什么、为什么重要、你怎么看。适合英语学习者的新闻：</span><span class="en"><strong>Or write about today's news:</strong> pick one headline and write three parts — what happened, why it matters, what you think. News for English learners:</span>
+      <a href="https://www.bbc.co.uk/learningenglish/english/features/lingohack" target="_blank" rel="noopener">BBC Learning English</a> ·
+      <a href="https://breakingnewsenglish.com/" target="_blank" rel="noopener">Breaking News English</a> ·
+      <a href="https://www.newsinlevels.com/" target="_blank" rel="noopener">News in Levels</a> ·
+      <a href="https://learningenglish.voanews.com/" target="_blank" rel="noopener">VOA Learning English</a></p>
+  </section>
+
+  <h3><span class="zh">更多点子（想不出来就从这里挑）</span><span class="en">More ideas (pick one if you're stuck)</span></h3>
+  <ul class="plain">
+    <li><span class="zh">今天解决了一个什么问题？怎么解决的？</span><span class="en">What problem did you solve today? How?</span></li>
+    <li><span class="zh">给一个外行解释一件你懂的事（Home Assistant、eBay 发货流程、刷 Tasmota）</span><span class="en">Explain something you know to a beginner (Home Assistant, shipping on eBay, flashing Tasmota)</span></li>
+    <li><span class="zh">这周课上最难懂的一点是什么？为什么难？</span><span class="en">What was the hardest thing in class this week? Why was it hard?</span></li>
+    <li><span class="zh">一个你后悔的决定，现在你会怎么做？</span><span class="en">A decision you regret — what would you do now?</span></li>
+    <li><span class="zh">描述你桌上的一样东西 —— 不准用 <em>good</em>、<em>nice</em>、<em>very</em></span><span class="en">Describe something on your desk — without using <em>good</em>, <em>nice</em> or <em>very</em></span></li>
+  </ul>
+
+  <p class="eyebrow"><span class="zh">优先级最高 · 现在最大的失分点</span><span class="en">Top priority · where you lose the most points</span></p>
+  <h2><span class="zh">你的错题本</span><span class="en">Your mistake log</span></h2>
+  <p class="sub"><span class="zh">三栏：我写的 → 正确的 → 为什么。每次批改后加几行，周日全读一遍。</span><span class="en">Three columns: what I wrote → what's correct → why. Add a few lines after every correction; read it all on Sunday.</span></p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th><span class="zh">类别</span><span class="en">Type</span></th><th><span class="zh">你写的</span><span class="en">You wrote</span></th><th><span class="zh">应该是</span><span class="en">Should be</span></th></tr></thead>
+      <tbody>
+        <tr><td class="cat"><span class="zh">时态</span><span class="en">Tense</span></td><td><span class="wrong">Before I study&nbsp;…</span></td><td><span class="right">Before I studied&nbsp;…</span></td></tr>
+        <tr><td class="cat"><span class="zh">时态</span><span class="en">Tense</span></td><td><span class="wrong">I have no idea</span> <span class="zh">（讲过去）</span><span class="en">(about the past)</span></td><td><span class="right">I had no idea</span></td></tr>
+        <tr><td class="cat"><span class="zh">单复数</span><span class="en">Singular / plural</span></td><td><span class="wrong">no ideas</span> / <span class="wrong">the truths</span></td><td><span class="right">no idea</span> / <span class="right">the truth</span></td></tr>
+        <tr><td class="cat"><span class="zh">状态动词</span><span class="en">Stative verbs</span></td><td><span class="wrong">I'm feeling I still have&nbsp;…</span></td><td><span class="right">I feel I still have&nbsp;…</span></td></tr>
+        <tr><td class="cat"><span class="zh">逗号粘连</span><span class="en">Comma splice</span></td><td><span class="wrong">…my knowledge, I understand…</span></td><td><span class="zh">断成两句，或加</span><span class="en">Split into two sentences, or add</span> <span class="right">and</span> / <span class="right">which</span></td></tr>
+        <tr><td class="cat"><span class="zh">介词</span><span class="en">Prepositions</span></td><td><span class="wrong">In the end of the quarter</span></td><td><span class="right">At the end of the quarter</span></td></tr>
+        <tr><td class="cat"><span class="zh">缺主语</span><span class="en">Missing subject</span></td><td><span class="wrong">many things need to learn</span></td><td><span class="right">many things I need to learn</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><span class="zh">这七条是你现在最大的失分点，不是词汇量。练到不用想就对，写作会有一次明显的跳跃。</span><span class="en">These seven cost you more points right now than vocabulary does. Drill them until you get them right without thinking, and your writing will take a clear jump.</span></p>
+
+  <p class="eyebrow"><span class="zh">每天用 2 个 · 让句子连成一篇</span><span class="en">Use 2 every day · turn sentences into one piece</span></p>
+  <h2 id="connect"><span class="zh">连接词</span><span class="en">Connecting words</span></h2>
+  <p class="sub"><span class="zh">连接词告诉读者「下一句和上一句是什么关系」：补充、转折、原因、结果……没有它们，150 词读起来像一张清单。按用途记，不要按字母记。</span><span class="en">Connecting words tell the reader how the next sentence relates to the last one: adding, contrasting, cause, result… Without them, 150 words read like a list. Learn them by job, not alphabetically.</span></p>
+
+  <div class="tbl-wrap">
+    <table class="connect">
+      <thead><tr><th><span class="zh">用途</span><span class="en">Job</span></th><th><span class="zh">连接词</span><span class="en">Words</span></th><th><span class="zh">例句</span><span class="en">Example</span></th></tr></thead>
+      <tbody>
+        <tr><td class="cat"><span class="zh">补充</span><span class="en">Adding</span></td><td class="cw">in addition · furthermore · moreover · also</td><td>The class is online. <b>In addition</b>, it has a quiz every week.</td></tr>
+        <tr><td class="cat"><span class="zh">转折</span><span class="en">Contrast</span></td><td class="cw">however · on the other hand · whereas · although</td><td>I like online classes. <b>However</b>, I miss asking questions in person.</td></tr>
+        <tr><td class="cat"><span class="zh">原因</span><span class="en">Cause</span></td><td class="cw">because · because of · since · due to</td><td>The bus was late <b>because of</b> the snow.</td></tr>
+        <tr><td class="cat"><span class="zh">结果</span><span class="en">Result</span></td><td class="cw">therefore · as a result · consequently · so</td><td>I practiced every day. <b>As a result</b>, my scores went up.</td></tr>
+        <tr><td class="cat"><span class="zh">举例</span><span class="en">Example</span></td><td class="cw">for example · for instance · such as</td><td>Some skills, <b>such as</b> cooking, take years to learn.</td></tr>
+        <tr><td class="cat"><span class="zh">顺序</span><span class="en">Order</span></td><td class="cw">first · then · after that · finally</td><td><b>First</b>, read the question. <b>Then</b>, underline the key words.</td></tr>
+        <tr><td class="cat"><span class="zh">相似</span><span class="en">Similarity</span></td><td class="cw">similarly · likewise · in the same way</td><td>Math needs daily practice. <b>Similarly</b>, writing improves only if you write every day.</td></tr>
+        <tr><td class="cat"><span class="zh">总结</span><span class="en">Concluding</span></td><td class="cw">in conclusion · overall · in short</td><td><b>Overall</b>, the change was worth the effort.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="zh">最常见的错误</span><span class="en">The most common mistakes</span></h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th><span class="zh">你写的</span><span class="en">You wrote</span></th><th><span class="zh">应该是</span><span class="en">Should be</span></th><th><span class="zh">为什么</span><span class="en">Why</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="wrong">I like it, however it is expensive.</span></td><td><span class="right">I like it. However, it is expensive.</span></td><td><span class="zh"><em>however</em> 不能用逗号连两句 —— 用句号或分号，后面加逗号。和错题本里的「逗号粘连」是同一个错。</span><span class="en"><em>However</em> can't join two sentences with a comma — use a period or a semicolon, with a comma after it. Same mistake as the comma splice in your log.</span></td></tr>
+        <tr><td><span class="wrong">Although it was late, but I finished.</span></td><td><span class="right">Although it was late, I finished.</span></td><td><span class="zh">中文说「虽然……但是」，英文 <em>although</em> 和 <em>but</em> 只能用一个。</span><span class="en">Chinese says 虽然…但是, but in English you use <em>although</em> or <em>but</em>, never both.</span></td></tr>
+        <tr><td><span class="wrong">Because I was tired.</span></td><td><span class="right">I went home because I was tired.</span></td><td><span class="zh"><em>because</em> 开头的半句不能单独成句，要接在主句上。</span><span class="en">A <em>because</em> clause can't stand alone; attach it to a main sentence.</span></td></tr>
+        <tr><td><span class="wrong">Due to I was sick, …</span></td><td><span class="right">Because I was sick, …</span> / <span class="right">Due to my illness, …</span></td><td><span class="zh"><em>due to</em>、<em>because of</em> 后面接名词；<em>because</em> 后面接完整的句子。</span><span class="en"><em>Due to</em> and <em>because of</em> take a noun; <em>because</em> takes a full sentence.</span></td></tr>
+        <tr><td><span class="wrong">At last, I want to say …</span></td><td><span class="right">Finally, …</span> / <span class="right">In conclusion, …</span></td><td><span class="zh"><em>at last</em> 是「等了很久终于」，不是「最后一点」。</span><span class="en"><em>At last</em> means "after a long wait", not "my last point".</span></td></tr>
+        <tr><td><span class="wrong">Beside, it is cheap.</span></td><td><span class="right">Besides, it is cheap.</span></td><td><span class="zh"><em>besides</em> ＝ 而且；<em>beside</em> ＝ 在旁边。</span><span class="en"><em>Besides</em> = also; <em>beside</em> = next to.</span></td></tr>
+        <tr><td><span class="wrong">I study every day. On the other hand, I am tired.</span></td><td><span class="right">I study every day. However, I am still tired.</span></td><td><span class="zh"><em>on the other hand</em> 用来比较同一件事的两面；普通的转折用 <em>however</em>。</span><span class="en"><em>On the other hand</em> compares two sides of one question; for a simple contrast, use <em>however</em>.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><span class="zh">每天的「今日题目」会给你两个连接词，写的时候用上。一篇里也别塞太多 —— 150 词用 3 到 5 个就够，每句都用反而难读。</span><span class="en">The "Today's topic" card gives you two connecting words each day — use them in your writing. Don't overdo it: 3 to 5 in 150 words is plenty; one in every sentence is harder to read.</span></p>
+
+  <p class="eyebrow"><span class="zh">第二优先 · 一周 5 个慢慢推</span><span class="en">Second priority · 5 a week, slowly</span></p>
+  <h2><span class="zh">单词：先拿下这 60 个</span><span class="en">Vocabulary: master these 60 first</span></h2>
+  <p class="sub"><span class="zh">学术词表 Sublist 1 —— 570 词表里最高频的一组，单独覆盖学术文章的 3.6%。</span><span class="en">Academic Word List, Sublist 1 — the most frequent group of the 570 words; on its own it covers 3.6% of academic text.</span></p>
+
+  <div class="key">
+    <p><span class="zh"><strong>练习页在这里 → <a href="awl.html">AWL 单词</a></strong></span><span class="en"><strong>Practice page → <a href="awl.html">AWL words</a></strong></span></p>
+    <p><span class="zh">每个词带词族和搭配，可以标「在练 / 拿下」、写自己的句子，进度自动保存。全部 570 个词分 10 组都在里面：先做完第 1 组，再按 2、3、4… 往下（每组 60 个，第 10 组 30 个，同样一周 5 个）。课外学到的新词，加进「我的」那一栏，写下它和意思相近的词有什么不同。</span><span class="en">Every word comes with its word family and collocations. Mark each one "Practicing" or "Mastered" and write your own sentences; progress saves automatically. All 570 words are there in 10 sublists: finish Sublist 1, then go on to 2, 3, 4… (60 words each, 30 in Sublist 10 — still 5 a week). New words you meet anywhere else go in the "Mine" tab, with how they differ from similar words.</span></p>
+  </div>
+
+  <h3><span class="zh">怎么学：一周 5 个，12 周走完</span><span class="en">How: 5 a week, done in 12 weeks</span></h3>
+  <p><span class="zh">60 ÷ 5 = 12 周，差不多一个季度。不单独背 —— 塞进你本来就在写的那 150 词里。</span><span class="en">60 ÷ 5 = 12 weeks, about one quarter. Don't memorize them on their own — work them into the 150 words you're already writing.</span></p>
+
+  <ol class="method">
+    <li>
+      <p class="m-when"><span class="zh">周一 · 10 分钟</span><span class="en">Monday · 10 min</span></p>
+      <p><span class="zh">从下面清单挑 <strong>5 个词</strong>。每个词做三件事：写出词族、找两个搭配、用它造一句<strong>关于你自己的话</strong>。</span><span class="en">Pick <strong>5 words</strong> from the list below. For each: write out the word family, find two collocations, and write one sentence <strong>about yourself</strong>.</span></p>
+    </li>
+    <li>
+      <p class="m-when"><span class="zh">周二 — 周六</span><span class="en">Tuesday – Saturday</span></p>
+      <p><span class="zh">这 5 个词<strong>必须出现在每天的写作练习里</strong>。不管当天题目是什么，硬塞进去。塞得别扭也要塞 —— 别扭的地方就是你还没真会的地方。</span><span class="en">These 5 words <strong>must appear in every day's writing</strong>, whatever the topic. Force them in even if it feels awkward — the awkward spots are exactly what you haven't really learned yet.</span></p>
+    </li>
+    <li>
+      <p class="m-when"><span class="zh">周日 · 5 分钟</span><span class="en">Sunday · 5 min</span></p>
+      <p><span class="zh">不看笔记，每个词造一句。写得出来就是拿下了；写不出来的滚到下周，和新词凑满 5 个。</span><span class="en">Without notes, write one sentence per word. If you can, it's mastered; if not, it rolls over to next week and joins the new words to make 5.</span></p>
+    </li>
+  </ol>
+
+  <p><span class="zh">第 1 步长这样：</span><span class="en">Step 1 looks like this:</span></p>
+
+  <div class="wcards">
+    <div class="wcard">
+      <p class="wcard-word">significant</p>
+      <dl>
+        <dt><span class="zh">词族</span><span class="en">Word family</span></dt><dd class="fam">significance · significantly · insignificant</dd>
+        <dt><span class="zh">搭配</span><span class="en">Collocations</span></dt><dd>a significant difference · significantly higher · a significant impact on</dd>
+        <dt><span class="zh">你的句子</span><span class="en">Your sentence</span></dt><dd>There is a <em>significant</em> difference between flashing a plug over WiFi and by wire.</dd>
+      </dl>
+    </div>
+    <div class="wcard">
+      <p class="wcard-word">require</p>
+      <dl>
+        <dt><span class="zh">词族</span><span class="en">Word family</span></dt><dd class="fam">requirement · required · requisite</dd>
+        <dt><span class="zh">搭配</span><span class="en">Collocations</span></dt><dd>meet the requirements · required for · a key requirement</dd>
+        <dt><span class="zh">你的句子</span><span class="en">Your sentence</span></dt><dd>Cloudcutter <em>requires</em> a WiFi adapter that supports AP mode.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <p><span class="zh">搭配（collocation）那一栏最容易被跳过，但学术英语有一半是固定搭配 —— 母语者说 <strong>conduct research</strong>，不说 <em>do research</em>。记搭配比单记一个词管用得多。</span><span class="en">The collocation column is the easiest one to skip, but half of academic English is fixed word partners — native writers say <strong>conduct research</strong>, not <em>do research</em>. Learning collocations pays off far more than learning single words.</span></p>
+
+  <h3><span class="zh">60 个词</span><span class="en">The 60 words</span></h3>
+
+  <ul class="words">
+    <li>analyse</li><li>approach</li><li>area</li><li>assess</li><li>assume</li><li>authority</li>
+    <li>available</li><li>benefit</li><li>concept</li><li>consist</li><li>constitute</li><li>context</li>
+    <li>contract</li><li>create</li><li>data</li><li>define</li><li>derive</li><li>distribute</li>
+    <li>economy</li><li>environment</li><li>establish</li><li>estimate</li><li>evident</li><li>export</li>
+    <li>factor</li><li>finance</li><li>formula</li><li>function</li><li>identify</li><li>income</li>
+    <li>indicate</li><li>individual</li><li>interpret</li><li>involve</li><li>issue</li><li>labour</li>
+    <li>legal</li><li>legislate</li><li>major</li><li>method</li><li>occur</li><li>percent</li>
+    <li>period</li><li>policy</li><li>principle</li><li>proceed</li><li>process</li><li>require</li>
+    <li>research</li><li>respond</li><li>role</li><li>section</li><li>sector</li><li>significant</li>
+    <li>similar</li><li>source</li><li>specific</li><li>structure</li><li>theory</li><li>vary</li>
+  </ul>
+
+  <h3><span class="zh">工具和出处</span><span class="en">Tools and sources</span></h3>
+  <ul class="links">
+    <li><a href="https://learninglab.rmit.edu.au/writing-fundamentals/academic-word-list-tool/index.html" target="_blank" rel="noopener"><span class="zh">RMIT Learning Lab —— AWL 练习工具</span><span class="en">RMIT Learning Lab — AWL practice tool</span></a><span><span class="zh">按子表分组，带游戏和小测。从 List 1 &amp; 2 开始，做完再往后。</span><span class="en">Grouped by sublist, with games and quizzes. Start with Lists 1 &amp; 2, then move on.</span></span></li>
+    <li><a href="https://courses.edx.org/asset-v1:UQx%2BIELTSx%2B3T2015%2Btype%40asset%2Bblock/Academic_Word_List.pdf" target="_blank" rel="noopener"><span class="zh">完整 570 词 PDF（昆士兰大学）</span><span class="en">Full 570-word PDF (University of Queensland)</span></a><span><span class="zh">字母顺序排列，每个词后面标着它属于第几个子表。打印出来当查表用。</span><span class="en">Alphabetical, with each word's sublist number. Print it as a lookup sheet.</span></span></li>
+    <li><a href="https://www.wgtn.ac.nz/lals/resources/academicwordlist/information/thesublists" target="_blank" rel="noopener"><span class="zh">AWL 官方说明（惠灵顿维多利亚大学）</span><span class="en">About the AWL (Victoria University of Wellington)</span></a><span><span class="zh">词表的出处，说明每个子表的覆盖率。不列词，只讲原理。</span><span class="en">Where the list comes from and how much each sublist covers. Explains the idea; doesn't list the words.</span></span></li>
+  </ul>
+
+  <p class="eyebrow"><span class="zh">每月检查一次</span><span class="en">Check once a month</span></p>
+  <h2><span class="zh">怎么知道自己在进步</span><span class="en">How to know you're improving</span></h2>
+  <p class="sub"><span class="zh">日常感觉不到，所以要留证据。两个指标就够。</span><span class="en">You won't feel it day to day, so keep evidence. Two measures are enough.</span></p>
+
+  <ul class="plain">
+    <li><span class="zh"><strong>每月一篇存档 —— 题目必须是同一个。</strong>每月找一天写 300 词，存起来不改。题目每次都换就没法比 —— 从上面「写什么」里挑一个，之后每个月都写它。</span><span class="en"><strong>One saved piece a month — always the same topic.</strong> Once a month, write 300 words and save them unedited. If the topic changes you can't compare — pick one from "What to write" above and write it every month.</span></li>
+    <li><span class="zh"><strong>数错题本里的重复条目。</strong>老错误重复出现的次数变少 ＝ 在进步。</span><span class="en"><strong>Count repeats in the mistake log.</strong> Old mistakes showing up less often = progress.</span></li>
+  </ul>
+
+  <div class="key">
+    <p><span class="zh"><strong>建议固定用这个题目：</strong></span><span class="en"><strong>Suggested fixed topic:</strong></span></p>
+    <p><span class="zh">「给一个完全不懂的人解释我现在在学什么，以及为什么。」</span><span class="en">"Explain to someone with no background what I'm studying now, and why."</span></p>
+    <p><span class="zh">这个题目你一年后还答得上，内容会随你变，但难度不变 —— 所以两篇放在一起，差别全是英语水平的差别，不是题目难易的差别。</span><span class="en">You can still answer this a year from now. The content changes with you but the difficulty doesn't — so when you put two pieces side by side, every difference is your English, not the topic.</span></p>
+  </div>
+
+  <hr>
+  <footer>
+    <span class="zh">词表来源：Coxhead (2000), <em>A New Academic Word List</em>，惠灵顿维多利亚大学。</span><span class="en">Word list: Coxhead (2000), <em>A New Academic Word List</em>, Victoria University of Wellington.</span>
+  </footer>
+
+</div>
+
+<div class="tbar" id="tbar" hidden>
+  <div class="tbar-in">
+    <span class="tbar-task" id="ttask"></span>
+    <span class="tbar-time" id="ttime">00:00</span>
+    <button class="tctl tone" id="ttone" type="button"></button>
+    <button class="tctl" id="tpause" type="button"></button>
+    <button class="tctl" id="tstop" type="button">✕</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ---------- language ----------
+     Every text is written twice: <span class="zh"> and <span class="en">; CSS shows the one
+     matching <html lang>, which the small script in <head> has already set (?lang=en|zh from
+     the site's iframe URL, else the site's saved "language", else the browser language).
+     The site sends {type:'writing-lab:lang'} when its EN / 中文 switch is used. */
+  var LANG=document.documentElement.lang==='en' ? 'en' : 'zh';
+  var STR={
+    zh:{pause:'暂停', resume:'继续', done:'时间到 · ', close:'关闭计时器', tip:function(m){return '点一下开始 '+m+' 分钟倒计时'},
+        toneOn:'时间到会轻响一声（点一下关掉）', toneOff:'提示音已关（点一下打开）'},
+    en:{pause:'Pause', resume:'Resume', done:"Time's up · ", close:'Close timer', tip:function(m){return 'Tap to start a '+m+'-minute countdown'},
+        toneOn:'A soft chime plays when time is up (tap to turn off)', toneOff:'Chime off (tap to turn on)'}
+  };
+  function s(k){ return STR[LANG][k] }
+
+  var bar=document.getElementById('tbar'),
+      taskEl=document.getElementById('ttask'),
+      timeEl=document.getElementById('ttime'),
+      pauseBtn=document.getElementById('tpause'),
+      stopBtn=document.getElementById('tstop'),
+      toneBtn=document.getElementById('ttone');
+  var left=0, iv=null, endT=null, endAt=0, paused=false, active=null, finished=false, btns=[];
+
+  /* ---------- inside the site's iframe ----------
+     The frame is as tall as this page, so position:fixed would put the bar at the very
+     bottom of the page. Instead, place it at the bottom of the part of the frame the
+     visitor can see, and follow the site's scrolling (same origin, so we can read it). */
+  var host=null;
+  try{ if(window.frameElement && window.parent!==window && parent.document) host=parent }catch(e){ host=null }
+  function placeBar(){
+    if(!host || bar.hidden) return;
+    var r=window.frameElement.getBoundingClientRect();
+    var h=bar.offsetHeight, docH=document.documentElement.scrollHeight;
+    // The site's "Click to chat" button sits bottom-right; on narrower screens the
+    // bar would run under it, so lift the bar above it there.
+    var lift=host.innerWidth<1024 ? 76 : 0;
+    var top=Math.min(host.innerHeight - lift - r.top, docH) - h;
+    bar.style.top=Math.max(0, Math.min(top, docH - h))+'px';
+  }
+  if(host){
+    document.documentElement.classList.add('framed');
+    host.document.addEventListener('scroll',placeBar,true);
+    host.addEventListener('resize',placeBar);
+    window.addEventListener('pagehide',function(){
+      try{ host.document.removeEventListener('scroll',placeBar,true); host.removeEventListener('resize',placeBar) }catch(e){}
+    });
+  }
+
+  /* 把每个时间格子换成可点的按钮 · turn each time label into a timer button */
+  document.querySelectorAll('.slots li > b').forEach(function(b){
+    var mins=parseInt(b.textContent,10);
+    if(!mins) return;
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='tbtn';
+    btn.textContent=b.textContent.trim();
+    btn.setAttribute('aria-pressed','false');
+    btn._mins=mins;
+    btn._task=b.parentNode.querySelector('span');
+    btn.addEventListener('click',function(){
+      if(btn.getAttribute('aria-pressed')==='true'){ stop(); return }
+      start(btn);
+    });
+    b.replaceWith(btn);
+    btns.push(btn);
+  });
+
+  /* The task name in the current language (the span holds both versions). */
+  function taskName(btn){
+    var el=btn._task && (btn._task.querySelector('.'+LANG) || btn._task);
+    var name=(el?el.textContent:'').replace(/\s+/g,' ').trim();
+    return name.length>34 ? name.slice(0,34)+'…' : name;
+  }
+  function fmt(x){var m=Math.floor(x/60),r=x%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+  function render(){ timeEl.textContent=fmt(left) }
+  function labels(){
+    btns.forEach(function(b){ b.title=s('tip')(b._mins) });
+    pauseBtn.textContent=paused ? s('resume') : s('pause');
+    toneBtn.textContent=toneOn ? '🔊' : '🔇';
+    toneBtn.title=s(toneOn?'toneOn':'toneOff');
+    toneBtn.setAttribute('aria-label',s(toneOn?'toneOn':'toneOff'));
+    toneBtn.setAttribute('aria-pressed',String(toneOn));
+    stopBtn.setAttribute('aria-label',s('close'));
+    if(active||finished) taskEl.textContent=(finished?s('done'):'')+taskName(active||finished);
+  }
+
+  /* The countdown works from an end time, not by counting ticks: browsers slow timers down
+     in background tabs, and you'll often be writing in another tab while it runs. */
+  function start(btn){
+    stop(true);
+    wakeAudio(true);           // this click is what lets the page play sound later
+    active=btn; finished=false; btn.setAttribute('aria-pressed','true');
+    left=btn._mins*60; paused=false;
+    bar.classList.remove('done');
+    pauseBtn.hidden=false;
+    bar.hidden=false;
+    labels(); render(); placeBar();
+    run();
+  }
+  function run(){
+    endAt=Date.now()+left*1000;
+    clearInterval(iv); clearTimeout(endT);
+    iv=setInterval(tick,250);
+    endT=setTimeout(tick,left*1000+20);   // one timer aimed at the end, so the chime is on time
+  }
+  function halt(){ clearInterval(iv); clearTimeout(endT); iv=null; endT=null }
+  function tick(){
+    if(paused || !active) return;
+    left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+    render();
+    if(left<=0) finish();
+  }
+  function finish(){
+    halt();
+    bar.classList.add('done');
+    finished=active;
+    pauseBtn.hidden=true;
+    if(active){ active.setAttribute('aria-pressed','false'); active=null }
+    labels(); placeBar();
+    if(toneOn) chime();
+  }
+  function stop(keepOpen){
+    halt(); paused=false; finished=false;
+    if(active){ active.setAttribute('aria-pressed','false'); active=null }
+    bar.classList.remove('done');
+    if(!keepOpen) bar.hidden=true;
+  }
+
+  /* ---------- the time-up chime ----------
+     The sound itself lives in /shared/chime.js, shared with the Eye Care page, so both
+     pages ring the same two bell notes. On by default; 🔊 / 🔇 in the bar (same icon as
+     Let's Game) turns it off, and the choice is remembered. */
+  var TONEKEY='writinglab.tone';
+  var toneOn=(function(){ try{ return localStorage.getItem(TONEKEY)!=='0' }catch(e){ return true } })();
+  function wakeAudio(fromClick){ if(window.ywChime) window.ywChime.wake(fromClick) }
+  function chime(){ if(window.ywChime) window.ywChime.play() }
+  toneBtn.addEventListener('click',function(){
+    toneOn=!toneOn;
+    try{ localStorage.setItem(TONEKEY, toneOn?'1':'0') }catch(e){}
+    labels();
+    if(toneOn){ wakeAudio(true); chime() }   // a sample, so you know what it sounds like
+  });
+
+  pauseBtn.addEventListener('click',function(){
+    paused=!paused;
+    if(paused) halt(); else run();
+    labels();
+  });
+  stopBtn.addEventListener('click',function(){ stop(false) });
+
+  /* ---------- choosing a level card ----------
+     Click (or Enter/Space) chooses a card; starting a timer inside one chooses it too.
+     Links inside a card still just open. Remembered as the card's position. */
+  var TIERKEY='writinglab.tier', tiers=[].slice.call(document.querySelectorAll('.tier'));
+  function choose(i,save){
+    tiers.forEach(function(t,k){
+      t.classList.toggle('chosen',k===i);
+    });
+    if(save){ try{ localStorage.setItem(TIERKEY,String(i)) }catch(e){} }
+    if(tdGo) goLabel();   // "Write now" follows the chosen level's writing time
+  }
+  tiers.forEach(function(t,i){
+    t.tabIndex=0;   // not role=button: the card holds its own buttons and links
+    t.addEventListener('click',function(e){ if(!e.target.closest('a')) choose(i,true) });
+    t.addEventListener('keydown',function(e){
+      if(e.target!==t) return;
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); choose(i,true) }
+    });
+  });
+  (function(){
+    var saved=-1; try{ saved=parseInt(localStorage.getItem(TIERKEY),10) }catch(e){}
+    if(!(saved>=0&&saved<tiers.length)) saved=tiers.findIndex(function(t){ return t.classList.contains('rec') });
+    if(saved>=0) choose(saved,false);
+  })();
+
+  /* ---------- today's topic ----------
+     Changes by itself every day — nothing to update. The weekday picks the kind (Sunday look
+     back, Monday school, Tuesday big question, Wednesday news, Thursday explain, Friday story,
+     Saturday history), and the week number picks which topic of that kind, so a topic comes
+     back only after about four months. Everyone gets the same topic on the same day.
+     News and history stay fresh through links to sites that change daily. Nothing is saved. */
+  var KINDS=[
+    {zh:'回顾这周', en:'Look back', list:[
+      ['这周什么做得好？什么没做好？下周你会改哪一点？','What went well this week, and what didn\'t? What will you change next week?'],
+      ['错题本里哪个错误这周又出现了？用正确的写法写 5 个句子。','Which mistake from your log showed up again this week? Write 5 sentences that use the right form.'],
+      ['这周你在课堂以外学到了什么？','What did you learn this week outside of class?'],
+      ['这周谁帮了你？怎么帮的？','Who helped you this week, and how?'],
+      ['挑出这周你写得最好的一句话，用三种不同的方式重写。','Pick the best sentence you wrote this week. Rewrite it three different ways.'],
+      ['这周什么事花的时间比该花的多？为什么？','What took more time this week than it should have? Why?'],
+      ['下周你最期待的三件事是什么？','What are three things you are looking forward to next week?'],
+      ['写一个你这周做的决定，它是对的吗？','Describe one decision you made this week. Was it the right one?'],
+      ['把你这一周写成一篇关于你的短新闻（用第三人称）。','Write your week as a short news report about yourself, in the third person.'],
+      ['这周你读了或看了什么？用 100 词总结。','What did you read or watch this week? Summarize it in 100 words.'],
+      ['你想养成的一个习惯是什么？怎样从很小的一步开始？','What is one habit you want to start? How can you start very small?'],
+      ['给这周打 1 到 10 分，并解释为什么是这个分数。','Rate your week from 1 to 10 and explain the number.'],
+      ['这周有什么让你骄傲的事，哪怕很小？','What are you proud of this week, even if it\'s small?'],
+      ['这周你一直在拖的事是什么？为什么？','What did you keep putting off this week? Why?'],
+      ['给一周后的自己写一封信。','Write a letter to yourself one week from now.'],
+      ['这周学的哪个词或句型你最想记住？用它写一段话。','Which new word or sentence pattern from this week do you most want to keep? Write a paragraph that uses it.']
+    ]},
+    {zh:'学校', en:'School', list:[
+      ['这周学到的哪件事让你意外？把它讲给一个缺课的同学听。','What did you learn this week that surprised you? Explain it to a classmate who missed it.'],
+      ['网课和面对面上课，哪个对你更有效？给两个理由。','Online class or in-person class: which works better for you? Give two reasons.'],
+      ['没有老师在身边自学时，什么能帮你专心，什么会让你分心？','Studying with no teacher in the room: what helps you focus, and what distracts you?'],
+      ['描述你学习的地方。你会改什么让它更好？','Describe the place where you study. What would you change to make it better?'],
+      ['挑一道你做错的作业题：你当时怎么做的，正确的做法是什么？','Pick one homework problem you got wrong. What did you do, and what is the right way?'],
+      ['如果每所大学都要加一门课，你会加什么？为什么？','If every college had to add one class, what should it be, and why?'],
+      ['大学课程一定要考试吗？如果不考，用什么代替？','Should college classes have exams at all? What would you use instead?'],
+      ['写一封邮件给老师，请他帮你解释一个你不懂的地方（礼貌、清楚、150 词以内）。','Write an email asking your instructor to explain something you don\'t understand (polite, clear, under 150 words).'],
+      ['用第二语言学习，最难的是什么？举一个例子。','What is the hardest part of studying in a second language? Give an example.'],
+      ['描述一位你遇到过的好老师。他/她具体做了什么？','Describe a good teacher you have had. What exactly did they do?'],
+      ['小组作业：有用还是不公平？用一次真实经历来说明。','Group projects: useful or unfair? Use one real experience.'],
+      ['好几个截止日期撞在一起时，你怎么安排这一周？','How do you plan your week when several deadlines land at once?'],
+      ['不用公式，用大白话解释一个你课上学的数学概念。','Explain one math idea from your class in plain words, without formulas.'],
+      ['少选几门课把它们学好，还是多选几门课早点毕业？','Is it better to take fewer classes and do them well, or more classes to finish sooner?'],
+      ['新同学开学第一周最需要知道什么？','What should a new student know in their first week at your college?'],
+      ['学校该不该允许用 AI 写作业？界线应该划在哪里？','Should colleges allow AI tools for homework? Where would you draw the line?']
+    ]},
+    {zh:'想一想', en:'Big question', list:[
+      ['样样都会一点好，还是只把一件事做到最好？','Is it better to be good at many things, or excellent at one?'],
+      ['什么让一个地方有「家」的感觉？','What makes a place feel like home?'],
+      ['你宁愿知道未来，还是改变过去？为什么？','Would you rather know the future or change the past? Why?'],
+      ['有什么规则你觉得应该有，但现在没有？','What is a rule you think should exist but doesn\'t?'],
+      ['打破规则有没有可能是对的？举一个例子。','Is it ever right to break a rule? Give an example.'],
+      ['「成功」对你来说是什么？这个想法变过吗？','What does "success" mean to you? Has that changed over time?'],
+      ['人从失败里学得多，还是从成功里学得多？','Do people learn more from failure or from success?'],
+      ['每个人都应该会的一项基本技能是什么？','What is one basic skill everyone should have?'],
+      ['空闲时间什么都不做，算不算浪费？','Is free time wasted if you do nothing "useful" with it?'],
+      ['大多数人相信、但你不同意的一件事是什么？','What is something most people believe that you disagree with?'],
+      ['如果能给五年前的自己发一条消息，你会写什么？','If you could send one message to yourself five years ago, what would it say?'],
+      ['存钱好，还是把钱花在经历上好？','Is it better to save money or spend it on experiences?'],
+      ['怎样才算一个好朋友？举一个例子。','What makes a good friend? Use an example.'],
+      ['科技让人更亲近，还是更孤单？','Is technology making people more connected or more alone?'],
+      ['如果明天开始不用工作也有钱，你会做什么？','If you had enough money and never had to work again, what would you do with your days?'],
+      ['一个人的性格是天生的，还是后来养成的？','Is a person\'s character something they are born with, or something they build?']
+    ]},
+    {zh:'新闻话题', en:'In the news', list:[
+      ['有些学校上课禁止用手机。好不好？写一个支持的理由、一个反对的理由，再写你的看法。','Some schools ban phones in class. Give one reason for, one reason against, then your own view.'],
+      ['AI 现在能写文章、写代码。学校应该怎么应对？','AI can now write essays and code. How should schools respond?'],
+      ['有些公司在试一周四天工作制。在你熟悉的工作里行得通吗？','Some companies are trying a four-day work week. Would it work at a job you know?'],
+      ['上大学越来越贵。还值得吗？','College keeps getting more expensive. Is it still worth it?'],
+      ['社交媒体该不该有最低年龄？几岁？为什么？','Should social media have a minimum age? What age, and why?'],
+      ['很多城市禁用一次性塑料袋。真的有用吗？','Many cities have banned single-use plastic bags. Does it really help?'],
+      ['电动车：你会买吗？是什么让人还在犹豫？','Electric cars: would you buy one? What is stopping people?'],
+      ['在家办公：对员工好、对公司不好，还是两者都好？','Working from home: better for workers, worse for companies, or good for both?'],
+      ['你所在的地区该不该提高最低工资？谁得利，谁吃亏？','Should the minimum wage go up where you live? Who wins and who loses?'],
+      ['各国每年花很多钱探索太空。这些钱该不该用在别处？','Countries spend billions exploring space. Should that money go somewhere else?'],
+      ['自动驾驶汽车已经在公共道路上测试。你敢坐吗？','Self-driving cars are being tested on public roads. Would you ride in one?'],
+      ['网购让很多本地小店关门。这是个问题吗？','Online shopping is closing many local shops. Is that a problem?'],
+      ['公共交通应该免费吗？','Should public transport be free?'],
+      ['有些国家法律规定必须投票。这样好吗？','Some countries make voting required by law. Is that a good idea?'],
+      ['免费 App 收集你的数据作为交换，可以接受吗？','Free apps collect your data in return. Is that a fair deal?'],
+      ['很多城市房租一直涨。如果你来解决，你会先试什么？','Rents keep rising in many cities. What is one fix you would try first?']
+    ]},
+    {zh:'讲清楚', en:'Explain it', list:[
+      ['解释一样你每天都用的东西是怎么工作的（Wi‑Fi、冰箱、智能插座……）。','Explain how something you use every day works (Wi‑Fi, a fridge, a smart plug…).'],
+      ['一步一步解释怎么在网上卖掉一样东西。','Explain, step by step, how to sell something online.'],
+      ['为一件你常做的事写说明书 —— 陌生人照着做也能做成。','Write instructions for a task you do often, so a stranger could follow them.'],
+      ['向从没试过的人介绍你的一个爱好。','Explain one of your hobbies to someone who has never tried it.'],
+      ['教一位长辈怎么设置一个智能家居设备。','Explain to an older relative how to set up a smart home device.'],
+      ['解释两件人们常搞混的事的区别（天气和气候、Wi‑Fi 和网络……）。','Explain the difference between two things people often mix up (weather and climate, Wi‑Fi and the internet…).'],
+      ['写一道你拿手的菜的做法 —— 不准一直用 "then"。','Write a recipe you know well, step by step — without using "then" again and again.'],
+      ['解释怎么解决一个常见问题（电脑变慢、App 卡住、自行车掉链）。','Explain how to fix a common problem (a slow computer, a frozen app, a bike chain that fell off).'],
+      ['给新同学解释学校怎么选课、注册。','Explain to a new student how class registration works at your college.'],
+      ['解释一个你母语里很难翻成英文的词。','Explain a word from your first language that has no good English translation.'],
+      ['解释什么是预算，以及学生怎么做一份预算。','Explain what a budget is and how a student could make one.'],
+      ['写一段路线说明，让访客从你家走到学校不会迷路。','Give directions from your home to your school so a visitor won\'t get lost.'],
+      ['解释一个你离不开的工具或 App，说明为什么。','Explain one tool or app you can\'t live without, and why.'],
+      ['向从没玩过的人解释一项运动或游戏的规则。','Explain the rules of a sport or game to someone who has never played.'],
+      ['给出五条上网安全建议，每条都说明原因。','Give five tips for staying safe online, with a reason for each.'],
+      ['解释你现在在学的东西，以及为什么学它。','Explain what you are studying now, and why.']
+    ]},
+    {zh:'讲故事', en:'Story', list:[
+      ['描述这个月吃过最好的一顿饭 —— 用上五种感官。','Describe the best meal you had this month. Use all five senses.'],
+      ['讲一次出了问题、最后被你解决的经历。','Tell the story of a time something went wrong and you fixed it.'],
+      ['描述一个你常见到、却从没说过话的人。','Describe someone you see often but have never spoken to.'],
+      ['写一个童年时的地方。你最先想起的是什么？','Write about a place from your childhood. What do you remember first?'],
+      ['把今天早上发生的事一分钟一分钟地写下来。','Describe this morning in exact detail, minute by minute.'],
+      ['讲一次你迷路的经历。','Tell the story of a time you got lost.'],
+      ['描述手机里的一张照片，以及它背后的故事。','Describe one photo on your phone and the story behind it.'],
+      ['写你第一天去新学校或新工作的经历。','Write about your first day at a new school or a new job.'],
+      ['描述窗外的景色 —— 不准用 good、nice、very。','Describe the view from your window — without good, nice or very.'],
+      ['讲一样对你很重要的东西的故事。','Tell the story of something you own that matters to you.'],
+      ['写一次你对某个人改变看法的经历。','Write about a time you changed your mind about someone.'],
+      ['描述一个你每天都会听到的声音，它对你意味着什么？','Describe a sound you hear every day. What does it mean to you?'],
+      ['写这周的一个小胜利。','Write about one small win you had this week.'],
+      ['讲一个发生在公交车、火车或车里的故事。','Tell a story that happened on a bus, a train or in a car.'],
+      ['描述今天的天气，假装读者从没见过这种天气。','Describe today\'s weather for a reader who has never seen it.'],
+      ['写一次你帮助陌生人、或陌生人帮助你的经历。','Write about a time you helped a stranger, or a stranger helped you.']
+    ]},
+    {zh:'历史', en:'History', list:[
+      ['印刷术（约 1440 年，古腾堡）改变了谁能读书。今天有什么发明在做同样的事？','The printing press (Gutenberg, around 1440) changed who could read and learn. What invention is doing the same thing today?'],
+      ['1969 年人类第一次登月。为什么人们到现在还在谈论它？','People first walked on the Moon in 1969. Why do people still talk about it today?'],
+      ['丝绸之路连接中国和欧洲好几百年。今天有哪些东西在「新的丝绸之路」上流动？','The Silk Road linked China and Europe for centuries. What travels along today\'s "silk roads"?'],
+      ['想象一个没有电的晚上，100 多年前的人是怎么过的？','Imagine an evening more than 100 years ago, before homes had electricity. How did people spend it?'],
+      ['挑一位你敬佩的历史人物：他/她做了什么？你想问他/她什么？','Pick a person from history you admire. What did they do, and what would you ask them?'],
+      ['柏林墙在 1989 年倒下。人与人之间的墙为什么会被建起来，又为什么会被推倒？','The Berlin Wall fell in 1989. Why do walls between people get built — and why do they come down?'],
+      ['问一位长辈经历过的一件大事，把他/她的故事写下来。','Ask an older family member about a big event they lived through. Write their story.'],
+      ['你对自己家乡或所在城市的历史了解多少？你想知道什么？','What do you know about the history of your hometown or city? What would you like to find out?'],
+      ['长城修了好几个世纪。值得吗？','The Great Wall of China took centuries to build. Was it worth it?'],
+      ['互联网最早是 1969 年的一个小网络（ARPANET）。它在你的一生里变了多少？','The internet began as a small network called ARPANET in 1969. How has it changed during your own life?'],
+      ['过去 200 年的发明里，哪一样你最离不开？','Of all the inventions of the past 200 years, which could you least live without?'],
+      ['古埃及人没有现代机器也建成了金字塔。你觉得他们是怎么做到的？','The ancient Egyptians built the pyramids without modern machines. How do you think they did it?'],
+      ['奥运会起源于古希腊。为什么今天各国还这么在乎它？','The Olympic Games began in ancient Greece. Why do countries still care so much about them?'],
+      ['如果能回到历史上任何一个时代待一天，你选哪个？为什么？','If you could spend one day in any period of history, which would you choose, and why?'],
+      ['美国女性在 1920 年获得投票权（第 19 条修正案）。为什么权利的改变常常需要很长时间？','U.S. women won the right to vote in 1920 (the 19th Amendment). Why do changes in rights often take so long?'],
+      ['工业革命让人们从农场走进工厂。今天有什么类似的大变化正在发生？','The Industrial Revolution moved people from farms to factories. What similar big change is happening now?'],
+      ['写一个你家的传统：它是怎么来的？','Write about a family tradition. Where did it come from?'],
+      ['我们为什么要学历史？说出你真实的想法。','Why should we study history at all? Give your honest answer.']
+    ]}
+  ];
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var td={day:-1, kind:0, shift:0},
+      tdBox=document.getElementById('today'), tdQ=document.getElementById('tdQ'), tdExtra=document.getElementById('tdExtra'),
+      tdDate=document.getElementById('tdDate'), tdKinds=document.getElementById('tdKinds'),
+      tdGo=document.getElementById('tdGo'), tdNext=document.getElementById('tdNext'), kindBtns=[];
+  function both(zh,en){ return '<span class="zh">'+zh+'</span><span class="en">'+en+'</span>' }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+  // Day number from the visitor's own calendar date, so the topic changes at their midnight.
+  function today(){ var d=new Date(); return {d:d, n:Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)} }
+  function showTopic(){
+    var k=KINDS[td.kind], week=Math.floor((td.day+4)/7);   // weeks start on Sunday
+    var t=k.list[(week+td.shift)%k.list.length];
+    tdQ.innerHTML=both(esc(t[0]),esc(t[1]));
+    kindBtns.forEach(function(b,i){ b.setAttribute('aria-pressed',String(i===td.kind)) });
+    if(k.en==='History'){
+      var d=today().d, md=MONTHS[d.getMonth()]+'_'+d.getDate();
+      var a='<a href="https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries/'+md+'" target="_blank" rel="noopener">';
+      tdExtra.innerHTML=both('或者：看看 '+a+'历史上的今天</a>（英文维基百科），挑一件事写。','Or: see '+a+'what happened on this day in history</a> (Wikipedia) and write about one event.');
+    } else tdExtra.innerHTML='';
+  }
+  /* Two connecting words a day, from two different jobs in the "Connecting words" table
+     (the table is the only list, so the card and the table never disagree). */
+  function showConnect(){
+    var groups=[].map.call(document.querySelectorAll('table.connect td.cw'),function(td){
+      return td.textContent.split('·').map(function(w){ return w.trim() }).filter(Boolean);
+    });
+    var box=document.getElementById('tdCw'), n=groups.length;
+    if(n<2){ box.innerHTML=''; return }
+    var week=Math.floor((td.day+4)/7), g1=td.day%n, g2=(g1+1+week%(n-1))%n;
+    var a=groups[g1][td.day%groups[g1].length], b=groups[g2][week%groups[g2].length];
+    var w='<b>'+esc(a)+'</b> · <b>'+esc(b)+'</b>';
+    box.innerHTML=both('今天试着用上：'+w+'　<a href="#connect">连接词表 →</a>','Try using today: '+w+'　<a href="#connect">Connecting words →</a>');
+  }
+  function setDay(){
+    var t=today(); if(t.n===td.day) return;
+    td.day=t.n; td.kind=t.d.getDay(); td.shift=0;
+    showConnect();
+    tdDate.innerHTML=both((t.d.getMonth()+1)+' 月 '+t.d.getDate()+' 日', MONTHS[t.d.getMonth()]+' '+t.d.getDate());
+    showTopic();
+  }
+  KINDS.forEach(function(k,i){
+    var b=document.createElement('button');
+    b.type='button'; b.className='td-kind'; b.innerHTML=both(k.zh,k.en);
+    b.addEventListener('click',function(){ td.kind=i; td.shift=0; showTopic() });
+    tdKinds.appendChild(b); kindBtns.push(b);
+  });
+  tdNext.addEventListener('click',function(){ td.shift++; showTopic() });
+  // Inside the site's frame a plain #connect link doesn't move the outer page; scrollIntoView does.
+  document.getElementById('tdCw').addEventListener('click',function(e){
+    var a=e.target.closest('a[href="#connect"]'); if(!a) return;
+    e.preventDefault();
+    document.getElementById('connect').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  // "Write now" uses the writing time of the level you picked (10 / 15 / 20 min).
+  function writeMins(){
+    var t=document.querySelector('.tier.chosen .tbtn') || document.querySelector('.tier.rec .tbtn');
+    return t ? t._mins : 15;
+  }
+  tdGo._task=tdQ;
+  function goLabel(){
+    tdGo._mins=writeMins();
+    tdGo.innerHTML=both('✍️ 现在写 · '+tdGo._mins+' 分钟','✍️ Write now · '+tdGo._mins+' min');
+  }
+  tdGo.addEventListener('click',function(){
+    if(tdGo.getAttribute('aria-pressed')==='true'){ stop(); return }
+    goLabel(); start(tdGo);
+  });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setDay() });   // left open past midnight
+  setDay(); goLabel(); tdBox.hidden=false;
+
+  /* ---------- switching language without losing a running timer ---------- */
+  function setLang(l){
+    if(l!=='en'&&l!=='zh') return;
+    LANG=l;
+    document.documentElement.lang = l==='zh' ? 'zh-CN' : 'en';
+    labels(); placeBar();
+  }
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin || !e.data || e.data.type!=='writing-lab:lang') return;
+    setLang(e.data.lang);
+  });
+  window.addEventListener('storage',function(e){ if(e.key==='language') setLang(e.newValue) });
+  setLang(LANG);
+})();
+</script>
+</body>
+</html>

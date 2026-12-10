@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麻烦公司 Trouble Maker</title>
+<script>(function(){var l;try{l=localStorage.getItem("language")}catch(e){}if(l!=="en"&&l!=="zh")l=/^zh/i.test(navigator.language||"")?"zh":"en";document.documentElement.lang=l==="en"?"en":"zh-CN"})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dreamy, magical, a little mischievous — the universe hands you trouble
+   IDEA: a crystal galaxy orb / oracle; skipped troubles become black holes; done troubles become your constellation
+   PICTURE: a gold-rimmed crystal orb with a spinning galaxy, orbit ring and water reflection, over a twinkling star field
+   COLOUR and TYPE: deep space #070720, cyan #5fe3ff, magenta #ff5fc8, gold #ffc46b; ZCOOL XiaoWei + Noto Sans SC
+   LAYOUT: portal + reading card on top, host below, black holes, AI oracle, constellation passport stacked */
+:root{color-scheme:dark;--bg:#070720;--ink:#eef0ff;--mut:#a9addb;--glass:rgba(46,38,112,.42);--edge:rgba(170,175,255,.34);
+ --cy:#5fe3ff;--mg:#ff5fc8;--gd:#ffc46b;--vi:#9b7bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.sky{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(60% 45% at 75% 18%,rgba(95,227,255,.22),transparent 70%),
+ radial-gradient(50% 40% at 15% 35%,rgba(255,95,200,.20),transparent 70%),
+ radial-gradient(55% 40% at 60% 85%,rgba(255,196,107,.14),transparent 70%),
+ radial-gradient(70% 60% at 40% 50%,rgba(155,123,255,.18),transparent 75%),
+ linear-gradient(#070720,#0d0a2e 60%,#140a2a)}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:1100px;margin:0 auto}
+/* Same size as the site's big page title ("Yun Wu"): 60px on phones (50px under 380px wide),
+   96px from 768px wide, the same steps the site header uses. */
+h1{font:400 60px/1.05 "ZCOOL XiaoWei",serif;margin:0 0 10px;letter-spacing:.04em;
+ background:linear-gradient(90deg,#fff,var(--cy) 45%,var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:379px){h1{font-size:50px}}
+@media(min-width:768px){h1{font-size:96px}}
+h2{font:400 26px/1.15 "ZCOOL XiaoWei",serif;margin:0 0 10px;color:#fff}
+.sub{margin:0;color:var(--mut)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px clamp(48px,8vw,128px);align-items:center;margin-top:28px}
+.portal{width:100%;max-width:480px;aspect-ratio:500/560;justify-self:center;cursor:pointer;border-radius:24px}
+.portal svg{width:100%;height:100%;display:block;overflow:visible}
+#gal{transform-origin:250px 230px;transform-box:view-box;animation:spin 36s linear infinite}
+.fast #gal{animation-duration:1s}
+#core{transition:transform .6s,opacity .6s;transform-origin:250px 230px;transform-box:view-box;opacity:.85}.lit #core{opacity:1;transform:scale(1.25)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.75}50%{opacity:1}}
+#halo{animation:pulse 4s ease-in-out infinite}
+.tw{transform-box:fill-box;transform-origin:center;animation:twinkle 3.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
+.rf{animation:ringflow 24s linear infinite}
+#ringBack2 .rf,#ringFront2 .rf{animation-direction:reverse}
+/* the outer (second) light ring is a little softer than the inner one: 75% as bright */
+#ringBack2,#ringFront2{opacity:.75}
+@keyframes ringflow{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){#gal,#halo,.rf,button.pri::before,.tw{animation:none}}
+.card{background:linear-gradient(180deg,rgba(120,105,255,.16),rgba(255,95,200,.05) 60%,rgba(20,16,60,.25)),var(--glass);border:1px solid var(--edge);border-radius:22px;padding:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 20px 60px rgba(0,0,0,.5),0 0 50px rgba(155,123,255,.22)}
+.lv[hidden]{display:none}
+.lv{display:inline-block;font-size:14px;padding:3px 14px;border-radius:99px;margin-bottom:8px;border:1px solid currentColor}
+.lv.s{color:var(--cy)}.lv.m{color:var(--gd)}.lv.b{color:var(--mg)}.lv.x{color:#fff;background:linear-gradient(90deg,var(--vi),var(--mg));border-color:transparent}
+.task{font:400 clamp(22px,3vw,29px)/1.4 "ZCOOL XiaoWei",serif;margin:4px 0 18px;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 16px "Noto Sans SC",sans-serif;min-height:46px;padding:0 20px;border-radius:99px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;transition:box-shadow .2s,background .2s}
+button:not(.pri):hover:not(:disabled){background:rgba(255,255,255,.12);border-color:rgba(200,190,255,.45)}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+button.pri{position:relative;isolation:isolate;background:linear-gradient(90deg,var(--vi),var(--mg));border-color:transparent;color:#fff;box-shadow:0 0 24px rgba(255,95,200,.45);transition:filter .2s,box-shadow .2s,transform .2s}
+button.pri::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;z-index:-1;pointer-events:none;
+ background:conic-gradient(from var(--a),transparent 0 55%,rgba(255,226,168,.9) 66%,#fff 72%,#7fe9ff 78%,transparent 90%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ animation:spinA 3.2s linear infinite}
+button.pri:hover:not(:disabled){filter:brightness(1.12) saturate(1.1);box-shadow:0 0 32px rgba(255,95,200,.65),0 0 12px rgba(127,233,255,.35);transform:translateY(-1px)}
+button.pri:active:not(:disabled){transform:translateY(0);filter:brightness(.98)}
+button.pri:disabled::before{animation:none;opacity:0}
+@keyframes spinA{to{--a:360deg}}
+button:focus-visible,input:focus-visible,select:focus-visible,.portal:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.host{display:flex;gap:12px;align-items:flex-start;margin-top:24px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 24px "ZCOOL XiaoWei",serif;color:#fff;
+ background:radial-gradient(circle at 35% 30%,#fff 0,var(--cy) 18%,var(--vi) 60%,#1b1050);box-shadow:0 0 20px rgba(95,227,255,.5)}
+.hostcol{min-width:0;max-width:560px}
+.who{font-size:12px;color:var(--mut);margin:0 0 4px 2px;display:flex;gap:8px;align-items:center}
+.who b{color:#e6dcff;font-weight:700}
+.tone{padding:1px 9px;border-radius:99px;border:1px solid currentColor;font-size:11px;transition:color .3s}
+.bub{background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:4px 18px 18px 18px;padding:12px 16px;backdrop-filter:blur(10px);min-height:48px;line-height:1.6}
+.caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--cy);animation:blink 1s steps(1) infinite}
+.caret.off{display:none}
+@keyframes blink{50%{opacity:0}}
+.dots{display:inline-flex;gap:4px;padding:4px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:#c9b6ff;animation:dot 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.holes{display:flex;gap:14px;margin:12px 0 6px}
+.hole{flex:1;height:84px;border-radius:16px;border:1px dashed var(--edge);display:grid;place-items:center;color:var(--mut);font-size:14px;position:relative;overflow:hidden}
+.hole.on{border:1px solid rgba(255,95,200,.5);color:#fff;background:radial-gradient(circle,#000 0 18px,rgba(255,95,200,.55) 22px,rgba(155,123,255,.25) 34px,transparent 46px)}
+.hole.on span{position:absolute;bottom:6px;font-size:12px}
+.mut{color:var(--mut);font-size:14px;margin:6px 0 0}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;font:16px "Noto Sans SC",sans-serif;height:50px;padding:0 16px;border-radius:14px;border:1px solid rgba(180,170,255,.22);
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--ink);color-scheme:dark;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .2s,box-shadow .2s,background .2s;-webkit-appearance:none;appearance:none}
+input::placeholder{color:rgba(200,200,240,.45)}
+input:hover,select:hover{border-color:rgba(180,170,255,.4)}
+input:focus,select:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 3px rgba(95,227,255,.18),0 0 18px rgba(95,227,255,.15)}
+select{padding-right:44px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%23c9b6ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+ background-repeat:no-repeat,no-repeat;background-position:right 16px center,0 0;background-size:14px,100% 100%}
+select option{background:#1a1442;color:#eef0ff}
+input[type=date]{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-weight:700;color:var(--cy);-webkit-text-fill-color:var(--cy);accent-color:var(--cy)}
+input[type=date]::-webkit-datetime-edit,input[type=date]::-webkit-datetime-edit-fields-wrapper,input[type=date]::-webkit-datetime-edit-text,
+input[type=date]::-webkit-datetime-edit-month-field,input[type=date]::-webkit-datetime-edit-day-field,input[type=date]::-webkit-datetime-edit-year-field{color:var(--cy);-webkit-text-fill-color:var(--cy);background:transparent}
+input[type=date]::-webkit-datetime-edit-text{opacity:.6}
+input[type=date].empty,input[type=date].empty::-webkit-datetime-edit,input[type=date].empty::-webkit-datetime-edit-month-field,input[type=date].empty::-webkit-datetime-edit-day-field,input[type=date].empty::-webkit-datetime-edit-year-field{color:rgba(95,227,255,.4);-webkit-text-fill-color:rgba(95,227,255,.4);font-weight:400}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) sepia(1) saturate(4) hue-rotate(150deg) brightness(1.1);opacity:.9;cursor:pointer}
+input[type=file]{height:auto;padding:10px;border-style:dashed}
+input[type=file]::file-selector-button{font:700 14px "Noto Sans SC",sans-serif;border:0;border-radius:99px;padding:8px 16px;margin-right:12px;color:#fff;background:linear-gradient(90deg,var(--vi),var(--mg));cursor:pointer}
+label{letter-spacing:.02em}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:8px}
+.stats b{font:400 28px "ZCOOL XiaoWei",serif;display:block;color:#fff}
+.stats div{color:var(--mut);font-size:14px}
+.fig{position:relative;height:260px;border-radius:16px;background:radial-gradient(80% 90% at 50% 50%,rgba(155,123,255,.12),transparent);overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+/* constellation stars light up on hover / focus / tap, and the line below names the trouble */
+#sky .st{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:transform .25s ease,filter .25s ease}
+#sky .st:hover,#sky .st:focus-visible,#sky .st.on{transform:scale(1.7);filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) brightness(1.35)}
+#sky .st .halo{transition:opacity .25s}
+#sky .st:hover .halo,#sky .st:focus-visible .halo,#sky .st.on .halo{opacity:1}
+/* each star twinkles on its own rhythm: dimmer, then brighter; full brightness while pointed at */
+#sky .st{animation:stwinkle var(--tw,3s) ease-in-out var(--tdl,0s) infinite}
+#sky .st:hover,#sky .st:focus-visible,#sky .st.on{animation:none;opacity:1}
+@keyframes stwinkle{0%,100%{opacity:1}45%{opacity:.3}55%{opacity:.35}}
+/* the line between stars is dim (about the stars' dim moment); a small spark of light travels
+   along it, like the shimmer running round the "Spin the crystal ball" button */
+/* a star the spark has just reached lights up for a moment */
+#sky .st.hit:not(:hover):not(.on){animation:none;opacity:1;transform:scale(1.25)}
+#sky .st.hit .halo{opacity:1}
+@media(prefers-reduced-motion:reduce){#sky .glint,#sky .glint-glow{display:none}}
+@media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none;animation:none}}
+.skyinfo{min-height:1.6em;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.skyprog{margin:0 0 10px;font-size:15px;color:#e6dcff}
+.skyprog b{color:var(--gd);font-weight:700}
+.skydone{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.skydone:empty{display:none}
+.skydone span{font-size:13px;padding:3px 12px;border-radius:99px;border:1px solid rgba(255,196,107,.45);background:rgba(255,196,107,.1);color:#ffe2a8}
+.skyinfo b{color:#fff;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend .lg{margin-right:6px;vertical-align:-2px}
+.proof[hidden]{display:none}
+.proof{margin-top:16px;padding:16px;border-radius:16px;border:1px dashed rgba(255,196,107,.5);background:rgba(255,196,107,.06)}
+.proof b{color:var(--gd)}
+.pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.pick input[type=file]{font-size:14px}
+#prev{max-width:140px;max-height:140px;border-radius:12px;display:none;border:1px solid var(--edge)}
+.vt{font-size:11px;color:var(--gd)}
+.events{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ev{font-size:13px;padding:4px 12px;border-radius:99px;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.45);color:#ffe2a8}
+.adm-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.adm-form .wide{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.chk{cursor:pointer;margin:0}
+.chk input[type=checkbox]{width:44px;height:26px;min-height:0;padding:0;border-radius:99px;position:relative;cursor:pointer;flex:none;background:rgba(255,255,255,.08)}
+.chk input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#c9b6ff;transition:transform .2s,background .2s}
+.chk input[type=checkbox]:checked{background:linear-gradient(90deg,var(--vi),var(--mg));border-color:transparent}
+.chk input[type=checkbox]:checked::after{transform:translateX(18px);background:#fff}
+.alist{margin-top:14px;display:grid;gap:8px;max-height:520px;overflow:auto;padding-right:4px}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--edge)}
+.arow .meta{font-size:12px;color:var(--mut)}
+.arow .lv{margin:0}
+.arow button{min-height:36px;padding:0 12px;font-size:13px}
+.arow.off{opacity:.5}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--edge);margin-left:6px}
+@media(max-width:600px){.adm-form{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+/* Phones: the light rings reach past the ball (about 1.32x its width), so size the ball
+   to leave the whole ring inside the screen. */
+/* Tablets (ball and card side by side): keep the rings inside the ball's column. */
+@media(min-width:761px) and (max-width:1100px){.portal{max-width:min(480px,74%)}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.portal{max-width:min(340px,68vw)}.row3{grid-template-columns:minmax(0,1fr)}}
+/* Two languages: every text has a .zh and an .en version; <html lang> picks one. */
+html[lang="en"] .zh,html:not([lang="en"]) .en{display:none!important}
+html[lang="en"] body{font-family:"Inter",system-ui,sans-serif}
+/* ---------- automatic themes by date (like Let's Game) ----------
+   <html data-theme> is set by the script below; --ta / --tb recolor the orbit rings. */
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.themebar[hidden]{display:none}
+.themebar{display:inline-block;margin:10px 0 0;padding:4px 14px;border-radius:99px;font-size:14px;color:#fff;
+ background:rgba(255,255,255,.08);border:1px solid var(--ta,var(--edge))}
+html[data-theme] #gRing stop:nth-child(2),html[data-theme] #gRing2 stop:nth-child(2),
+html[data-theme] #gRim stop:nth-child(1),html[data-theme] #gRim stop:nth-child(3){stop-color:var(--ta)}
+html[data-theme] #gRing stop:nth-child(3),html[data-theme] #gRing2 stop:nth-child(4),html[data-theme] #gRing3 stop:nth-child(2){stop-color:var(--tb)}
+html[data-theme="xmas"]{--ta:#ff6b6b;--tb:#6fe0a0}
+html[data-theme="xmas"] .sky{background:radial-gradient(60% 45% at 75% 18%,rgba(255,90,90,.22),transparent 70%),radial-gradient(55% 45% at 15% 40%,rgba(90,210,140,.2),transparent 70%),linear-gradient(#070720,#0c1530 60%,#0e1a2a)}
+html[data-theme="newyear"]{--ta:#ffd36b;--tb:#ffffff}
+html[data-theme="newyear"] .sky{background:radial-gradient(60% 45% at 70% 20%,rgba(255,211,107,.24),transparent 70%),radial-gradient(50% 40% at 20% 35%,rgba(155,123,255,.22),transparent 70%),linear-gradient(#070720,#0d0a2e 60%,#140a2a)}
+html[data-theme="cny"]{--ta:#ffcf5a;--tb:#ff5a4a}
+html[data-theme="cny"] .sky{background:radial-gradient(60% 50% at 70% 20%,rgba(255,70,60,.32),transparent 70%),radial-gradient(55% 45% at 20% 60%,rgba(255,190,80,.2),transparent 70%),linear-gradient(#1a0612,#2a0a16 60%,#1a0710)}
+html[data-theme="valentine"]{--ta:#ff8fc7;--tb:#ffd1e8}
+html[data-theme="valentine"] .sky{background:radial-gradient(60% 45% at 70% 20%,rgba(255,110,170,.3),transparent 70%),radial-gradient(55% 45% at 20% 55%,rgba(200,110,255,.2),transparent 70%),linear-gradient(#12071e,#1e0a2a 60%,#22091f)}
+html[data-theme="midautumn"]{--ta:#ffd98a;--tb:#fff3cf}
+html[data-theme="midautumn"] .sky{background:radial-gradient(45% 40% at 82% 14%,rgba(255,220,140,.28),transparent 70%),radial-gradient(60% 50% at 25% 60%,rgba(90,110,200,.2),transparent 70%),linear-gradient(#050a22,#0a1236 60%,#0b0f28)}
+html[data-theme="halloween"]{--ta:#ff9a3c;--tb:#b77bff}
+html[data-theme="halloween"] .sky{background:radial-gradient(60% 45% at 70% 20%,rgba(255,140,40,.26),transparent 70%),radial-gradient(55% 45% at 20% 55%,rgba(140,70,220,.24),transparent 70%),linear-gradient(#0a0612,#160a1e 60%,#120816)}
+html[data-theme="thanksgiving"]{--ta:#f0a04b;--tb:#d9643a}
+html[data-theme="thanksgiving"] .sky{background:radial-gradient(60% 45% at 70% 20%,rgba(240,160,75,.26),transparent 70%),radial-gradient(55% 45% at 20% 55%,rgba(200,90,50,.22),transparent 70%),linear-gradient(#0e0814,#1c0f18 60%,#1a0d12)}
+html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
+/* yunwustudio.com: a way back to the site */
+.back{position:fixed;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:5;
+ font-size:14px;color:var(--mut);text-decoration:none;padding:6px 14px;border-radius:99px;border:1px solid var(--edge);
+ background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .2s,border-color .2s}
+.back:hover{color:#fff;border-color:rgba(200,190,255,.6)}
+.back:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.tr{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:5;display:flex;gap:8px}
+.langsw{
+ min-height:0;font:400 14px "Noto Sans SC",sans-serif;padding:6px 14px;color:var(--mut);background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.langsw:hover{color:#fff}
+.musicsw{font-size:15px;padding:6px 12px;line-height:1}
+/* Phones: the top buttons scroll away with the page instead of covering the title. */
+@media(max-width:600px){main{padding-top:40px}.back,.tr{position:absolute}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<a class="back" href="/trouble-maker"><span class="zh">← 返回麻烦公司</span><span class="en">← Back to Trouble Maker</span></a>
+<div class="tr"><button class="langsw musicsw" id="musicsw" type="button"></button><button class="langsw" id="langsw" type="button"><span class="zh">EN</span><span class="en">中文</span></button></div>
+<main>
+<section class="band">
+ <h1><span class="zh">麻烦公司</span><span class="en">Trouble Maker</span></h1>
+ <p class="themebar" id="themebar" hidden></p>
+ <p class="sub"><span class="zh">生活太无聊？向宇宙许个愿，它会还你一点麻烦。每天先送 3 次，用完后每 6 小时再送 2 次。</span><span class="en">Life boring? Make a wish to the universe and it will hand you a little trouble. 3 free spins a day, then 2 more every 6 hours after you run out.</span></p>
+ <div class="events" id="events"></div>
+ <div class="stage">
+  <div class="portal" id="portal" role="button" tabindex="0" aria-label="转动水晶球，领取麻烦">
+   <svg viewBox="0 0 500 560">
+    <defs>
+     <radialGradient id="gHalo"><stop offset="0" stop-color="#b48cff" stop-opacity=".5"/><stop offset=".55" stop-color="#ff7fd0" stop-opacity=".14"/><stop offset="1" stop-color="#070720" stop-opacity="0"/></radialGradient>
+     <radialGradient id="gOrb" cx=".5" cy=".5"><stop offset="0" stop-color="#3a2b8f"/><stop offset=".7" stop-color="#1c1259"/><stop offset="1" stop-color="#0c0830"/></radialGradient>
+     <radialGradient id="gCore"><stop offset="0" stop-color="#fffdf2"/><stop offset=".18" stop-color="#ffe6c4"/><stop offset=".45" stop-color="#ff7fb8" stop-opacity=".65"/><stop offset="1" stop-color="#ff5fc8" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset=".45" stop-color="#c79cff" stop-opacity=".5"/><stop offset="1" stop-color="#ffc46b"/></linearGradient>
+     <linearGradient id="gRing" x1="0" x2="1"><stop offset="0" stop-color="#ffc46b" stop-opacity=".1"/><stop offset=".3" stop-color="#ffd58a"/><stop offset=".6" stop-color="#7fe9ff"/><stop offset="1" stop-color="#ffc46b" stop-opacity=".15"/></linearGradient>
+     <linearGradient id="gRing2" x1="0" x2="1"><stop offset="0" stop-color="#ff9fd8" stop-opacity=".05"/><stop offset=".25" stop-color="#ffd58a"/><stop offset=".55" stop-color="#ffffff"/><stop offset=".8" stop-color="#7fe9ff"/><stop offset="1" stop-color="#9b7bff" stop-opacity=".1"/></linearGradient>
+     <linearGradient id="gRing3" x1="0" x2="1"><stop offset="0" stop-color="#7fe9ff" stop-opacity=".1"/><stop offset=".4" stop-color="#7fe9ff"/><stop offset=".7" stop-color="#c9a7ff"/><stop offset="1" stop-color="#ffc46b" stop-opacity=".1"/></linearGradient>
+     <radialGradient id="gGlass" cx=".35" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+     <mask id="mFade"><rect x="0" y="395" width="500" height="165" fill="url(#gFade)"/></mask>
+     <filter id="fWater" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.11" numOctaves="2" seed="4" result="n"><animate id="wv" attributeName="baseFrequency" values="0.008 0.11;0.010 0.135;0.008 0.11" dur="7s" repeatCount="indefinite"/></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.7"/>
+     </filter>
+     <radialGradient id="gSeaR" cx=".5" cy=".2" r=".7"><stop offset="0" stop-color="#c9a7ff" stop-opacity=".22"/><stop offset=".5" stop-color="#3b2a7a" stop-opacity=".16"/><stop offset="1" stop-color="#070720" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a7ff" stop-opacity=".22"/><stop offset=".35" stop-color="#3b2a7a" stop-opacity=".25"/><stop offset="1" stop-color="#070720" stop-opacity="0"/></linearGradient>
+     <clipPath id="cOrb"><circle cx="250" cy="230" r="146"/></clipPath>
+     <filter id="fSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+     <filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <circle id="halo" cx="250" cy="230" r="245" fill="url(#gHalo)"/>
+    <g fill="none" stroke="#ffc46b" stroke-opacity=".28" stroke-width="1">
+     <circle cx="250" cy="230" r="198"/><circle cx="250" cy="230" r="232"/>
+     <path d="M0 230 H500 M250 0 V40"/>
+     <circle cx="58" cy="196" r="30"/><circle cx="448" cy="112" r="18"/><circle cx="448" cy="112" r="28" stroke-opacity=".6"/>
+    </g>
+    <g id="bgCon"></g>
+    <circle cx="463.6" cy="103.0" r="2.6" fill="#c9a7ff" opacity=".85"/><circle cx="428.2" cy="131.8" r="3.6" fill="#fff"/>
+    <g class="tw" style="animation-delay:0s"><circle cx="58" cy="198" r="23.4" fill="#ffe2a8" opacity=".18" filter="url(#fGlow)"/><path d="M58.0 172.0 L62.7 193.3 L84.0 198.0 L62.7 202.7 L58.0 224.0 L53.3 202.7 L32.0 198.0 L53.3 193.3Z" fill="#ffe2a8"/></g>
+    <g class="tw" style="animation-delay:1.3s"><circle cx="470" cy="352" r="12.6" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M470.0 338.0 L472.5 349.5 L484.0 352.0 L472.5 354.5 L470.0 366.0 L467.5 354.5 L456.0 352.0 L467.5 349.5Z" fill="#ffc46b"/></g>
+    <g class="tw" style="animation-delay:2.1s"><circle cx="330" cy="28" r="9.0" fill="#efe6ff" opacity=".18" filter="url(#fGlow)"/><path d="M330.0 18.0 L331.8 26.2 L340.0 28.0 L331.8 29.8 L330.0 38.0 L328.2 29.8 L320.0 28.0 L328.2 26.2Z" fill="#efe6ff"/></g>
+    <g class="tw" style="animation-delay:0.7s"><circle cx="28" cy="388" r="8.1" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M28.0 379.0 L29.6 386.4 L37.0 388.0 L29.6 389.6 L28.0 397.0 L26.4 389.6 L19.0 388.0 L26.4 386.4Z" fill="#ffc46b"/></g>
+    <g id="orbAll">
+     <!-- second light ring: tilted the other way, 1.35x bigger, flows the opposite direction -->
+     <g id="ringBack2" transform="translate(250 230) rotate(16) scale(1.35) translate(-250 -230)" fill="none"></g>
+     <g id="ringBack" transform="rotate(-14 250 230)" fill="none"></g>
+     <circle cx="250" cy="230" r="150" fill="url(#gOrb)"/>
+     <g clip-path="url(#cOrb)">
+      <g id="gal"><g id="galGrid" fill="none" stroke="#9fb8ff" stroke-opacity=".16" stroke-width=".8"></g><g id="galSoft" filter="url(#fSoft)"></g><g id="galDots"></g><g id="galLines"></g></g>
+      <circle id="core" cx="250" cy="230" r="70" fill="url(#gCore)"/>
+     </g>
+     <circle cx="250" cy="230" r="150" fill="url(#gGlass)"/>
+     <circle cx="250" cy="230" r="146" fill="none" stroke="#9fe9ff" stroke-opacity=".5" stroke-width="2"/>
+     <path d="M140 128 A150 150 0 0 0 250 380 A150 150 0 0 0 392 186" fill="none" stroke="url(#gRim)" stroke-width="9" stroke-linecap="round"/>
+     <g id="ringFront" transform="rotate(-14 250 230)" fill="none"></g>
+     <g id="ringFront2" transform="translate(250 230) rotate(16) scale(1.35) translate(-250 -230)" fill="none"></g>
+     <g class="tw" style="animation-delay:1.8s"><circle cx="300" cy="316" r="13.5" fill="#efe6ff" opacity=".18" filter="url(#fGlow)"/><path d="M300.0 301.0 L302.7 313.3 L315.0 316.0 L302.7 318.7 L300.0 331.0 L297.3 318.7 L285.0 316.0 L297.3 313.3Z" fill="#efe6ff"/></g>
+     <g class="tw" style="animation-delay:0.4s"><circle cx="262" cy="164" r="11.7" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M262.0 151.0 L264.3 161.7 L275.0 164.0 L264.3 166.3 L262.0 177.0 L259.7 166.3 L249.0 164.0 L259.7 161.7Z" fill="#ffc46b"/></g>
+    </g>
+    <ellipse cx="250" cy="430" rx="250" ry="90" fill="url(#gSeaR)"/>
+    <g mask="url(#mFade)"><g filter="url(#fWater)"><use href="#halo" transform="translate(0,790) scale(1,-1)" opacity=".7"/><use href="#orbAll" transform="translate(0,790) scale(1,-1)"/></g></g>
+    <ellipse cx="250" cy="396" rx="230" ry="4" fill="#ffe9f6" opacity=".55" filter="url(#fGlow)"/>
+    <ellipse cx="250" cy="396" rx="120" ry="2" fill="#fff" opacity=".8"/>
+    <g fill="#fff" opacity=".5"><rect x="150" y="418" width="60" height="1.4" rx=".7"/><rect x="290" y="432" width="80" height="1.4" rx=".7"/><rect x="200" y="458" width="40" height="1.2" rx=".6"/><rect x="110" y="480" width="70" height="1.2" rx=".6"/><rect x="320" y="500" width="50" height="1" rx=".5"/></g>
+   </svg>
+  </div>
+  <div class="card" aria-live="polite">
+   <span class="lv" id="lv" hidden></span>
+   <p class="task" id="task"></p>
+   <div class="btns">
+    <button class="pri" id="draw">转动水晶球</button>
+    <button id="done" disabled><span class="zh">搞定了</span><span class="en">Done it!</span></button>
+    <button id="skip" disabled><span class="zh">怂了，跳过</span><span class="en">Too scared, skip</span></button>
+   </div>
+   <div class="proof" id="proof" hidden>
+    <div><span class="zh">这个麻烦需要<b>拍照证明</b>。今日暗号：</span><span class="en">This one needs <b>photo proof</b>. Today's code: </span><b id="req"></b></div>
+    <div class="pick"><input type="file" id="photo" accept="image/*" capture="environment" aria-label="上传证明照片"><img id="prev" alt="照片预览"></div>
+    <div class="btns"><button class="pri" id="check" disabled><span class="zh">提交证明</span><span class="en">Submit proof</span></button><button id="cancelP"><span class="zh">再想想</span><span class="en">Let me think</span></button></div>
+    <p class="mut" id="pmsg">照片不会上传或保存。别拍陌生人的脸。</p>
+   </div>
+   <p class="mut"><span class="zh">水晶球概率：小麻烦 55%｜中麻烦 35%｜大麻烦 10%</span><span class="en">Crystal ball odds: small 55% | medium 35% | big 10%</span></p>
+   <p class="mut" id="spins"></p>
+  </div>
+ </div>
+ <div class="host"><div class="av"><span class="zh">星</span><span class="en">★</span></div><div class="hostcol"><div class="who"><b><span class="zh">星际主持人</span><span class="en">Star Host</span></b><span class="tone" id="tone"></span></div><div class="bub"><span id="bub"></span><span class="caret" id="caret"></span></div><span class="sr" id="bubSr" aria-live="polite"></span></div></div>
+</section>
+
+<section class="band stack">
+ <div class="card">
+  <h2><span class="zh">麻烦黑洞</span><span class="en">Trouble Black Holes</span></h2>
+  <p style="margin:0"><span class="zh">每跳过一次，就多一个黑洞。三个黑洞连成一线时，水晶球只会转出<b style="color:var(--mg)">超级麻烦</b>，而且不能再跳过。</span><span class="en">Every skip adds a black hole. When three line up, the crystal ball only gives <b style="color:var(--mg)">super trouble</b>, and it can't be skipped.</span></p>
+  <div class="holes" id="holes"></div>
+  <p class="mut" id="debtMsg"></p>
+ </div>
+ <div class="card">
+  <h2>星际占卜：AI 定制麻烦</h2>
+  <div class="row3">
+   <div><label for="mood">现在的心情</label>
+    <select id="mood"><option>无聊到发霉</option><option>有点累</option><option>精力过剩</option><option>想见人</option><option>社恐发作</option></select></div>
+   <div><label for="city">所在城市（可不填）</label><input id="city" placeholder="比如：西雅图"></div>
+   <div><label for="lvl">难度</label>
+    <select id="lvl"><option value="s">小麻烦</option><option value="m" selected>中麻烦</option><option value="b">大麻烦</option></select></div>
+  </div>
+  <div class="btns" style="margin-top:16px"><button class="pri" id="ai">请宇宙出题</button></div>
+  <p class="mut" id="aiMsg">需要授权后，由 Claude 现场生成任务。</p>
+ </div>
+ <div class="card">
+  <h2><span class="zh">你的麻烦星座</span><span class="en">Your Trouble Constellation</span></h2>
+  <div class="stats" id="stats"></div>
+  <p class="skyprog" id="skyprog"></p>
+  <div class="fig"><svg id="sky" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <p class="skyinfo" id="skyinfo" aria-live="polite"></p>
+  <div class="skydone" id="skydone"></div>
+  <div class="legend"><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><circle r="3.6" fill="#5fe3ff"/></svg><span class="zh">小麻烦</span><span class="en">Small</span></span><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><path d="M0 -7L1.8 -1.8L7 0L1.8 1.8L0 7L-1.8 1.8L-7 0L-1.8 -1.8Z" fill="#ffc46b"/></svg><span class="zh">中麻烦</span><span class="en">Medium</span></span><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><path d="M0 -7.2L1.8 -2.4L6.9 -2.2L2.9 0.9L4.3 5.8L0 3L-4.3 5.8L-2.9 0.9L-6.9 -2.2L-1.8 -2.4Z" fill="#ff5fc8"/></svg><span class="zh">大麻烦</span><span class="en">Big</span></span><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><path d="M0 -7.8L1.2 -2.9L5.5 -5.5L2.9 -1.2L7.8 0L2.9 1.2L5.5 5.5L1.2 2.9L0 7.8L-1.2 2.9L-5.5 5.5L-2.9 1.2L-7.8 0L-2.9 -1.2L-5.5 -5.5L-1.2 -2.9Z" fill="#fff"/></svg><span class="zh">超级麻烦</span><span class="en">Super</span></span><span><i style="background:none;border:1.5px solid #ffc46b"></i><span class="zh">金圈 = AI 审核通过</span><span class="en">Gold ring = passed AI check</span></span></div>
+  <p class="note"><span class="zh">每完成一个麻烦，就点亮一颗星。小麻烦靠诚信；中、大、超级麻烦要拍照证明。所有麻烦都可以跳过（超级麻烦除外），不涉及危险、违法或大额花费。</span><span class="en">Every trouble you finish lights a star. Small troubles run on honor; medium, big and super troubles need a photo. Any trouble can be skipped (except super trouble), and none involve danger, anything illegal or big spending.</span></p>
+  <p class="note" id="sync"><span class="zh">正在连接你的星空……</span><span class="en">Connecting to your sky…</span></p>
+  <div class="btns" id="resetRow" hidden><button id="reset"><span class="zh">清空我的星空</span><span class="en">Clear my sky</span></button></div>
+ </div>
+ <div class="card" id="admin" hidden>
+  <h2>任务后台</h2>
+  <p class="mut" style="margin:0 0 10px">只有你和编辑者能看到这里。改动会立刻推送给所有玩家。活动名留空 = 常驻任务；填了活动名并设日期 = 限时任务，只在这段日期出现。</p>
+  <div class="adm-form">
+   <div><label for="aLv">难度</label><select id="aLv"><option value="s">小麻烦</option><option value="m">中麻烦</option><option value="b">大麻烦</option><option value="x">超级麻烦</option></select></div>
+   <div><label for="aEv">活动名（可不填）</label><input id="aEv" maxlength="20" placeholder="比如：春节、情人节、本周热点"></div>
+   <div class="wide"><label for="aText">任务内容</label><input id="aText" maxlength="200" placeholder="写一个具体、安全、好玩的麻烦"></div>
+   <div><label for="aFrom">开始日期（可不填）</label><input type="date" id="aFrom"></div>
+   <div><label for="aTo">结束日期（可不填）</label><input type="date" id="aTo"></div>
+  </div>
+  <div class="btns" style="margin-top:14px;align-items:center"><button class="pri" id="aSave">添加任务</button><button id="aClear">清空表单</button>
+   <label class="chk"><input type="checkbox" id="aTest">测试模式：我自己不限每天一次</label></div>
+  <p class="mut" id="aMsg"></p>
+  <div class="adm-form" style="margin-top:8px">
+   <div><label for="aFilter">筛选</label><select id="aFilter"><option value="all">全部</option><option value="常驻">常驻</option><option value="活动中">活动中</option><option value="未开始">未开始</option><option value="已结束">已结束</option><option value="停用">停用</option></select></div>
+   <div><label for="aSearch">搜索</label><input id="aSearch" placeholder="搜任务或活动名"></div>
+  </div>
+  <div class="alist" id="aList"></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const POOL={
+ s:["今天换一条路回家，至少拐 3 个没走过的弯。","用非惯用手吃完一顿饭。","给通讯录里第 17 个人发一句：突然想起你。","今天说话不许用“嗯”“好的”“哈哈”。","拍一张今天见到的最丑的东西，配一句夸奖。","找一首你听不懂的语言的歌，完整听完。","今晚抬头找到 3 颗最亮的星，给它们起名字。","把手机壁纸换成你今天拍的第一张照片。","用三个表情包向朋友讲清楚你今天干了啥。","今天午饭让抛硬币决定吃什么。"],
+ m:["去一家从没进过的店，点菜单上第 3 个菜，不许看图。","坐公交到终点站，在那里待 30 分钟再回来。","问出一个店员或邻居的隐藏技能。","只带 20 块钱出门，过完一个下午。","学会一个绕口令，晚上表演给家人或朋友。","一整天不用导航，全靠问路。","去图书馆随机拿一本书，读第 50 页，写一句感想。","给一个很久没联系的人打电话，聊满 5 分钟。","晚上关掉所有灯，用 30 分钟只看窗外。"],
+ b:["抛硬币选方向，坐车 1 小时，到哪算哪，在那吃一顿饭。","用一天学一个完全没碰过的技能，晚上发成果。","约一个 5 年没见的老朋友出来见面。","报名一个你完全不懂的活动：相声、陶艺、桌游局。","去城市光污染最少的地方，看一次真正的星空。"],
+ x:["超级麻烦：24 小时内完成 3 个小麻烦 + 1 个中麻烦，全程拍照记录。","超级麻烦：组织一次“陌生饭局”，拉 3 个不同圈子的朋友吃饭。","超级麻烦：做一件你说了一年都没做的事，今天开始，发出第一步的证明。"]};
+const NAME={s:"小麻烦",m:"中麻烦",b:"大麻烦",x:"超级麻烦"};
+const COL={s:"#5fe3ff",m:"#ffc46b",b:"#ff5fc8",x:"#ffffff"};
+/* ---------- two languages (zh / en), same choice as yunwustudio.com ---------- */
+let LANG=document.documentElement.lang==="en"?"en":"zh";
+const L=(zh,en)=>LANG==="en"?en:zh;
+const NAME_EN={s:"Small trouble",m:"Medium trouble",b:"Big trouble",x:"Super trouble"};
+const nm=lv=>(LANG==="en"?NAME_EN:NAME)[lv];
+const POOL_EN={"s": ["Take a different way home today, with at least 3 turns you've never taken.", "Eat a whole meal with your non-dominant hand.", "Message the 17th person in your contacts: “Just thought of you.”", "Today you can't say “um”, “OK” or “haha”.", "Photograph the ugliest thing you see today and give it a compliment.", "Find a song in a language you don't understand and listen to the whole thing.", "Tonight, find the 3 brightest stars and give them names.", "Set your phone wallpaper to the first photo you take today.", "Explain what you did today to a friend using only three emoji.", "Flip a coin to decide what you eat for lunch."], "m": ["Go into a place you've never been and order the 3rd item on the menu, no looking at pictures.", "Ride a bus to the end of the line, stay 30 minutes, then come back.", "Find out the hidden talent of a shop worker or a neighbor.", "Go out with only $5 and get through a whole afternoon.", "Learn a tongue twister and perform it for family or friends tonight.", "Go a whole day without maps; ask for directions instead.", "Pick a random library book, read page 50, and write one sentence about it.", "Call someone you haven't talked to in ages and chat for 5 full minutes.", "Tonight, turn off every light and spend 30 minutes just looking out the window."], "b": ["Flip a coin to pick a direction, ride for 1 hour, get off wherever you are and eat a meal there.", "Spend a day learning a skill you've never touched, and share the result tonight.", "Meet up with an old friend you haven't seen in 5 years.", "Sign up for something you know nothing about: stand-up, pottery, a board-game night.", "Go to the darkest spot near your city and see a real starry sky."], "x": ["Super trouble: within 24 hours, do 3 small troubles + 1 medium trouble, with photos of all of it.", "Super trouble: host a “strangers' dinner” with 3 friends from different circles.", "Super trouble: start the thing you've been talking about for a year, today, and show proof of the first step."]};
+const REQ_EN=["Hold up 3 fingers in the photo", "Show one of your shoes in the photo", "Put a note with today's date in a corner of the photo", "Make a heart with your hands in the photo", "Get something blue in the photo", "Shoot it tilted 45 degrees"];
+const TONES_EN={"mystic": {"n": "Mystic", "greet": ["{t}. The stars whispered to me that you've been a little… too calm today.", "Shh — the universe just turned to your name, and it frowned a little.", "You came. I've waited so long the stars have moved twice."], "draw": ["The star trails have stopped. Fate says: this one.", "The mist in the crystal ball is clearing… do you see it?", "This is no coincidence. The universe is never random."], "x": ["The three black holes have aligned. An old rule wakes: this time, there's no escape.", "The sky dimmed for a moment. Super trouble has arrived."], "event": ["Tonight's sky is special. The door to “{ev}” only opens for a few days.", "I can sense “{ev}” in the air. This star only appears now."], "done": ["Another star is lit. The universe is keeping a record of you.", "I saw it. That light is yours."], "streak": ["{n} days in a row. A path that's yours alone has appeared on the star map.", "{n} days now. Even shooting stars are steering around you."], "skip": ["You turned away. But the black hole… is still watching.", "The starlight dimmed a little. That's fine, the universe is patient."], "clear": ["The black holes scatter, and the sky breathes again."], "used": ["The crystal ball is asleep. In a few hours it will wake for you again.", "This round of fate has been given. Don't be greedy, mortal."], "proof": ["Hand your story to the stars with a photo."], "fail": ["The stars squinted for a long time… they can't find your story in this photo."], "pass": ["The stars nodded. This one goes on your star map."], "reset": ["Everything returns to zero. A new universe begins from a speck of dust."]}, "playful": {"n": "Playful", "greet": ["{t}! Another day of boredom chasing you around? Hehe, I'm here to rescue you.", "Oh, you're here? Want the universe to prank you a little today?", "Ding-dong! Your personal troublemaker is online."], "draw": ["Ta-da! One freshly baked trouble, please sign here~", "Hehe, I really like this one. You will too… probably?", "Got one! Don't run, I saw you thinking about it."], "x": ["Whoa — all three black holes! Your super gift pack has arrived, no returns~"], "event": ["Limited edition! A “{ev}” special, gone when it's gone~", "Hehe, you drew a “{ev}” exclusive. Lucky hands!"], "done": ["Yay! Another one done! Here, have some stardust.", "You actually did it? I thought you'd wriggle out of it, haha."], "streak": ["{n} days in a row! Are you secretly falling for trouble?", "{n} days without a break, more loyal than I am to my shows!"], "skip": ["Aww, chickened out? It's fine, I wrote it in my little notebook~", "Skipping is allowed, but the black hole is giggling, hehe."], "clear": ["You scared the black holes away! Nicely done~"], "used": ["This round is used up! Come play again in a few hours!", "Nope, nope, let the crystal ball recharge first, greedy~"], "proof": ["Come on, show me a photo, I'm so curious!"], "fail": ["Hmm… this photo seems to tell a different story. Take another?"], "pass": ["Approved! You're way more reliable than I thought~"], "reset": ["All cleared! Let's pretend we just met~"]}, "snarky": {"n": "Snarky", "greet": ["{t}. Back again? Your life really must be boring.", "Oh, it's you. Planning another perfectly ordinary day?", "Welcome back, bored earthling."], "draw": ["Here, take it. Don't tell me you can't even do this.", "This one. The universe doesn't indulge picky people.", "Got it. I bet you'll hesitate for three seconds."], "x": ["Three black holes. Time to pay back what you owe, with interest."], "event": ["A “{ev}” exclusive. Everyone else is celebrating; at least do something.", "Congrats, a “{ev}” special. Don't waste it."], "done": ["Fine, you've got something.", "You actually finished? I take back half the sarcasm."], "streak": ["{n} days in a row? OK, I admit you're not just a passing phase.", "{n} days now. Keep this up and I'll need new lines."], "skip": ["Of course. I knew it.", "Skipping? Your comfort zone sure is soft and warm."], "clear": ["Debt paid. Don't run up another one, I'm busy."], "used": ["Can't remember the rules? Wait a few hours.", "You've had this round. Stop stalling and go live."], "proof": ["Talk is cheap. Where's the photo?"], "fail": ["This photo… are you serious? Retake it."], "pass": ["Fine, it passes. Don't get cocky."], "reset": ["Cleared. Hopefully you won't give up so fast this time."]}, "gentle": {"n": "Gentle", "greet": ["{t}. You've worked hard today. How about a small surprise for yourself?", "You're here. However today went, I'm here to find some fun with you.", "Take it slow, no rush. Today's little trouble will lighten things up."], "draw": ["This one is just right. Give it a try; it's fine if you can't.", "I think you'll like this one.", "Go on, I'll be right here when you get back."], "x": ["The three black holes are here. Don't be afraid, I'm with you this time."], "event": ["This little trouble only comes with “{ev}”. Enjoy these few days.", "Happy “{ev}”. This star is for you."], "done": ["How lovely, you've made yourself another small memory.", "Well done. I'm happy for you."], "streak": ["{n} days in a row now. You're changing little by little, truly.", "{n} days. Every single one counts."], "skip": ["If you're tired today, rest. Trying tomorrow is good too.", "That's OK. Skipping is a choice too."], "clear": ["The black holes are gone. You've always been braver than you think."], "used": ["This round is done. Take a break, see you in a few hours.", "New troubles are on the way. Rest a little first."], "proof": ["Take a photo. I'd love to see your little adventure."], "fail": ["Just a tiny bit missing. No rush, try once more."], "pass": ["I see it. You really did it."], "reset": ["Starting over is fine too. There's still time for everything."]}, "drama": {"n": "Drama", "greet": ["{t}!! Oh my, you're finally here, I've waited in this sky until the flowers wilted!", "All rise! The Boredom Terminator has arrived!!", "The wheels of fate… are turning! (They're not, but we need the mood.)"], "draw": ["Here it comes!! The fortune of fate!! Look!!", "At this moment, the whole universe holds its breath!!", "Ahh — it's this one! THIS one! I knew it all along!"], "x": ["Alert! Alert! Three black holes in a line! Super trouble is landing on Earth!!"], "event": ["Extra, extra! “{ev}” limited trouble! Only a few days in the whole universe!!", "Chosen one! You drew the “{ev}” special episode!!"], "done": ["Where's the applause?! Let me hear the whole universe clap!!", "Legend! You're a legend! This goes in the history of the galaxy!"], "streak": ["{n} days in a row!! What superhuman willpower! I'm crying!", "{n}-day combo!! The universe leaderboard is being rewritten for you!!"], "skip": ["Noooo — how could you walk away! The black hole is weeping!!", "My heart is broken… but it's fine, we have another chance tomorrow!!"], "clear": ["The black holes collapsed!! Light returns to the universe!! So moving!!"], "used": ["This round's episodes are over! Tune in again in a few hours!!", "The crystal ball has fainted! Come back in a few hours to wake it!!"], "proof": ["Evidence! I need evidence!! Show me that thrilling moment!"], "fail": ["This… this isn't the finale I wanted! Again!!"], "pass": ["Approved!! The whole universe cheers for you!!"], "reset": ["Time rewinds!! The universe reboots!! Episode one, starting now!!"]}};
+/* Spins: 3 free each day. When they run out, the ball recharges: 2 more, 6 hours after the last spin.
+   (Repeats each time you run out; a new day starts again at 3.) */
+const SPINS=3,REFILL=2,WAIT=6*3600e3;
+const TONES={
+ mystic:{n:"神秘",c:"#9fe9ff",
+  greet:["{t}好。星星在我耳边说，你今天有点……太平静了。","嘘——宇宙刚刚翻到你的名字，它皱了一下眉。","你来了。我等你很久了，久到星星都换了两次位置。"],
+  draw:["星轨停下了。命运说：就是这个。","水晶球里的雾散开了……看见了吗？","这不是巧合。宇宙从不随机。"],
+  x:["三个黑洞对齐了。古老的规则醒了：这一次，无路可逃。","星空暗了一瞬。超级麻烦，已降临。"],
+  event:["今夜的星象很特别，「{ev}」的门只开这几天。","我闻到了「{ev}」的气息，这颗星只在此时出现。"],
+  done:["又一颗星被点亮了，宇宙在记录你。","我看到了，那道光是你的。"],
+  streak:["连续 {n} 天。星图上出现了一条只属于你的轨迹。","{n} 天了，连流星都开始绕着你走。"],
+  skip:["你转身了。可是黑洞……一直在看着。","星光暗了一点。没关系，宇宙有的是耐心。"],
+  clear:["黑洞散去，星空重新呼吸。"],
+  used:["水晶球已经沉睡。几个小时后，它会再为你醒来。","这一轮的命运都已给出，别贪心，凡人。"],
+  proof:["用一张照片，把你的故事交给星星吧。"],
+  fail:["星星眯着眼看了很久……这张照片，它认不出你的故事。"],
+  pass:["星星点头了。这一笔，写进了你的星图。"],
+  reset:["一切归零。新的宇宙，从一粒尘埃开始。"]},
+ playful:{n:"调皮",c:"#ffc46b",
+  greet:["{t}好呀！又是被无聊追着跑的一天吧？嘿嘿，我来救你。","哟，来啦？今天想被宇宙整蛊一下吗～","叮咚！你的专属捣蛋鬼已上线。"],
+  draw:["当当当当！新鲜出炉的麻烦一份，请签收～","嘿嘿，这个我很喜欢，你肯定也会……吧？","抽到啦！别跑，我看见你想跑了。"],
+  x:["哇哦——三个黑洞凑齐了！超级大礼包送到，不许退货哦～"],
+  event:["限时款！「{ev}」特别版，过了这村就没这店啦～","嘻嘻，抽中了「{ev}」限定，你的手气不错嘛。"],
+  done:["耶！又搞定一个！给你撒点星星🎉 啊不对，我不用表情的。","你真的做了？我还以为你会耍赖呢，哈哈。"],
+  streak:["连续 {n} 天！你是不是偷偷爱上麻烦了？","{n} 天不断更，比我追剧还勤快！"],
+  skip:["哎呀，怂啦？没事没事，我帮你记小本本上了～","跳过可以，但是黑洞在偷笑哦嘿嘿。"],
+  clear:["黑洞被你吓跑啦！干得漂亮～"],
+  used:["这一轮用完啦，过几个小时再来找我玩！","不行不行，等水晶球充好电再说，贪心鬼～"],
+  proof:["来来来，拍张照给我看看，我超好奇！"],
+  fail:["嗯……这张照片好像在讲另一个故事耶，再拍一张？"],
+  pass:["审核通过！你比我想的靠谱多啦～"],
+  reset:["全部清空！就当我们刚认识～"]},
+ snarky:{n:"毒舌",c:"#ff8fd6",
+  greet:["{t}好。又来了？看来你的生活确实挺无聊的。","哦，是你。今天也打算平平无奇地过完吗？","欢迎回来，无聊星人。"],
+  draw:["喏，拿去。别告诉我这个你都做不到。","就这个了。挑三拣四的人，宇宙不惯着。","抽到了。我赌你会犹豫三秒。"],
+  x:["三个黑洞。你欠的债，现在连本带利还吧。"],
+  event:["「{ev}」限定。别人都在过节，你至少也做点什么吧。","恭喜，「{ev}」特供。别浪费了。"],
+  done:["行吧，算你有点东西。","居然做完了？我收回一半的嘲讽。"],
+  streak:["连续 {n} 天？好吧，我承认你不是三分钟热度。","{n} 天了。再坚持下去，我就得换一套台词了。"],
+  skip:["果然。我就知道。","跳过？你的舒适区真是又软又暖啊。"],
+  clear:["债还清了。下次别再欠了，我很忙的。"],
+  used:["规则都记不住？等几个小时再来。","这一轮已经给过了。别磨蹭，去生活。"],
+  proof:["口说无凭。照片呢？"],
+  fail:["这照片……你是认真的吗？重拍。"],
+  pass:["行，过了。别太得意。"],
+  reset:["清空了。希望这次你别那么快放弃。"]},
+ gentle:{n:"温柔",c:"#c9b6ff",
+  greet:["{t}好。今天辛苦了，要不要给自己一点小小的惊喜？","你来啦。不管今天怎样，我都在这里陪你找点乐子。","慢慢来，不着急。今天的小麻烦，会让你轻松一点的。"],
+  draw:["这一个刚刚好，试试看吧，做不到也没关系。","我觉得你会喜欢它的。","去吧，我在这里等你回来。"],
+  x:["三个黑洞到了。别怕，这次我陪你一起。"],
+  event:["这是「{ev}」才有的小麻烦，好好享受这几天吧。","「{ev}」快乐。这颗星是送给你的。"],
+  done:["真好，你又给自己创造了一段小回忆。","做得很好。我为你开心。"],
+  streak:["已经连续 {n} 天了，你在一点点改变，真的。","{n} 天，每一天都算数。"],
+  skip:["今天累了就休息吧，明天再试也很好。","没关系，跳过也是一种选择。"],
+  clear:["黑洞都散了，你一直比自己想象的勇敢。"],
+  used:["这一轮已经完成啦，休息一下，过几个小时见。","新的麻烦正在路上，先歇一会儿吧。"],
+  proof:["拍一张照片吧，我想看看你的这段小冒险。"],
+  fail:["好像还差一点点，不着急，再试一次就好。"],
+  pass:["我看到了，你真的做到了。"],
+  reset:["重新开始也很好，一切都来得及。"]},
+ drama:{n:"戏精",c:"#7fe9ff",
+  greet:["{t}好！！天哪，你终于来了，我在这片星空里等得花都谢了！","全体起立！无聊终结者驾到！！","命运的齿轮……开始转动了！（并没有，但气氛要到位）"],
+  draw:["来了！！命运的签文！！快看！！","这一刻，全宇宙都屏住了呼吸！！","啊——！是它！就是它！我早就预感到了！"],
+  x:["警报！警报！三个黑洞连成一线！超级麻烦降临地球！！"],
+  event:["号外号外！「{ev}」限定麻烦！全宇宙仅此几天！！","天选之人！你抽中了「{ev}」特别篇！！"],
+  done:["掌声在哪里？！让我听到全宇宙的掌声！！","传奇！你就是传奇！我要把这一刻写进星际史书！"],
+  streak:["连续 {n} 天！！这是什么神仙毅力！我哭了！","{n} 天连击！！宇宙排行榜要为你改写了！！"],
+  skip:["不——！你怎么能转身离开！黑洞在哭泣！！","心碎了……但没关系，明天我们还有机会！！"],
+  clear:["黑洞崩塌了！！光明重回宇宙！！感天动地！！"],
+  used:["本轮剧集已结束！几小时后同一星空准时收看！！","水晶球累晕过去了！过几个小时再来救醒它！！"],
+  proof:["证据！我需要证据！！让我看看那激动人心的瞬间！"],
+  fail:["这……这不是我想看的大结局！再来一次！！"],
+  pass:["审核通过！！全宇宙为你欢呼！！"],
+  reset:["时间倒流！！宇宙重启！！第一集，开播！！"]}};
+const TKEYS=Object.keys(TONES);let lastTone="",recent=[];
+const tones=()=>LANG==="en"?TONES_EN:TONES;
+const timeWord=()=>{const h=new Date().getHours();
+ if(LANG==="en")return h<5?"Hey, night owl":h<12?"Good morning":h<18?"Good afternoon":h<23?"Good evening":"Hey, night owl";
+ return h<5?"深夜":h<11?"早上":h<14?"中午":h<18?"下午":h<23?"晚上":"深夜"};
+function line(key,vars={}){let tk;do tk=pick(TKEYS);while(tk===lastTone&&TKEYS.length>1);lastTone=tk;
+ const T=tones()[tk],opts=(T[key]||[]).filter(x=>!recent.includes(x)),src=opts.length?opts:T[key]||["……"];
+ const raw=pick(src);recent.push(raw);if(recent.length>12)recent.shift();
+ return{text:raw.replace("{t}",timeWord()).replace("{ev}",vars.ev||"").replace("{n}",vars.n||""),tone:tk}}
+const IDLE=()=>L("水晶球里藏着今天的麻烦。<br>小、中、大，开了才知道。","Today's trouble is hiding in the crystal ball.<br>Small, medium or big: you'll see when it opens.");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BLANK=()=>({debt:0,done:[],cur:null,last:"",streak:0,lastDone:"",day:"",left:SPINS,refillAt:0,seen:[],total:0,cnt:{s:0,m:0,b:0,x:0},seq:[],summon:false});
+const clean=o=>{const b=BLANK();if(o&&typeof o==="object"){b.debt=Math.max(0,Math.min(3,+o.debt||0));b.done=Array.isArray(o.done)?o.done.slice(-500):[];
+ /* totals keep counting past the 500 stored troubles; older saves start from their history */
+ const full=Array.isArray(o.done)?o.done:[];
+ b.seq=Array.isArray(o.seq)?o.seq.filter(q=>q&&typeof q.id==="string").map(q=>({id:q.id,f:typeof q.f==="string"?q.f:null,why:q.why==="holiday"||q.why==="super"?q.why:undefined,y:Number.isFinite(+q.y)?+q.y:undefined})):[];
+ b.summon=o.summon===true;
+ b.total=Math.max(full.length,Number.isFinite(+o.total)?Math.floor(+o.total):0);
+ for(const k of ["s","m","b","x"]){const c=o.cnt&&Number.isFinite(+o.cnt[k])?Math.floor(+o.cnt[k]):0;b.cnt[k]=Math.max(c,full.filter(d=>d&&d.lv===k).length)}
+ b.cur=o.cur&&NAME[o.cur.lv]&&o.cur.text?{lv:String(o.cur.lv),text:String(o.cur.text),ev:String(o.cur.ev||""),id:o.cur.id?String(o.cur.id):undefined,req:o.cur.req?String(o.cur.req):undefined}:null;
+ b.last=String(o.last||"");b.streak=+o.streak||0;b.lastDone=String(o.lastDone||"");
+ b.day=String(o.day||"");b.left=Math.max(0,Math.min(SPINS,o.left===undefined?SPINS:+o.left||0));b.refillAt=+o.refillAt||0;
+ b.seen=Array.isArray(o.seen)?o.seen.slice(-10).map(String):[];
+ if(!b.day&&b.last){b.day=b.last;b.left=SPINS-1}}  /* older saves: one spin used that day */return JSON.parse(JSON.stringify(b))};
+let st=BLANK();
+try{st=clean(JSON.parse(localStorage.getItem("trouble-v1")||"null"))}catch(e){}
+let sample=null,imgOK=false,db=null,progRef=null,saving=Promise.resolve(),testMode=false,canAdmin=false;
+const save=()=>{try{localStorage.setItem("trouble-v1",JSON.stringify(st))}catch(e){}
+ if(progRef){const body=JSON.parse(JSON.stringify(st)),ref=progRef;
+  saving=saving.then(()=>ref.set(body)).catch(e=>{if(e&&(e.code==="invalid_argument"||e.code==="revoked"||e.code==="not_granted")){progRef=null;$("sync").textContent="这个账号不能保存进度，进度只存在这台设备。"}})}};
+let sayTok=0;
+let lastSaid=null;
+function say(msg){const o=typeof msg==="string"?{text:msg,tone:""}:msg,tok=++sayTok,el=$("bub"),cr=$("caret"),T=TONES[o.tone],Tn=tones()[o.tone];lastSaid=o;
+ $("tone").textContent=Tn?Tn.n:"";$("tone").style.color=T?T.c:"";$("tone").hidden=!T;$("bubSr").textContent=o.text;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=o.text;cr.classList.add("off");return}
+ cr.classList.add("off");el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+ const chars=[...o.text];let i=0;
+ const speed=(o.tone==="drama"?28:o.tone==="gentle"?62:o.tone==="mystic"?70:o.tone==="snarky"?40:45)*(LANG==="en"?.45:1);
+ setTimeout(function type(){if(tok!==sayTok)return;if(i===0){el.textContent="";cr.classList.remove("off")}
+  el.textContent+=chars[i++];if(i>=chars.length){setTimeout(()=>{if(tok===sayTok)cr.classList.add("off")},1800);return}
+  const ch=chars[i-1],p="，、；：,;:".includes(ch)?180:"。！？….!?".includes(ch)?380:"—～~".includes(ch)?120:0;
+  setTimeout(type,speed*(.6+Math.random()*.8)+p)},500+Math.random()*500)}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayKey=()=>ymd(new Date());
+const yKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`};
+/* task library: shared db when available, built-in pool otherwise */
+let TASKS=null;
+/* Limited-time troubles live in events.json next to this page (both languages), so they can be
+   added each month without touching this code. Loaded below; until then only the regular pool is used. */
+let EVENTS=[];
+const fallback=()=>Object.entries(POOL).flatMap(([lv,a])=>a.map((text,i)=>({id:"local-"+lv+i,lv,text,text_en:POOL_EN[lv][i],ev:"",from:"",to:"",on:true})))
+ .concat(EVENTS);
+const tx=t=>LANG==="en"&&t.text_en?t.text_en:t.text;
+const evn=t=>LANG==="en"&&t.ev_en?t.ev_en:t.ev;
+/* a drawn or finished task, in the current language (found again by id) */
+const locT=c=>{const t=c.id&&lib().find(x=>x.id===c.id);return t?{text:tx(t),ev:evn(t)}:{text:c.text,ev:c.ev||""}};
+const STANDALONE=typeof claude==="undefined";
+const lib=()=>TASKS&&TASKS.length?TASKS:fallback();
+const live=t=>t.on!==false&&(!t.from||t.from<=todayKey())&&(!t.to||todayKey()<=t.to);
+/* With 3 spins a day, don't hand out the same trouble twice in one day (when there are others). */
+function pickTask(lv){const all=lib().filter(t=>t.lv===lv&&live(t)),seen=st.day===todayKey()?st.seen:[],fresh=all.filter(t=>!seen.includes(t.id)),c=fresh.length?fresh:all;if(!c.length){const i=Math.floor(Math.random()*POOL[lv].length);return{lv,id:"local-"+lv+i,text:POOL[lv][i],ev:""}}
+ const e=c.filter(t=>t.ev),t=pick(e.length&&Math.random()<.6?e:c);return{lv,id:t.id,text:t.text,ev:t.ev||""}}
+function activeEvents(){const m=new Map(),nmOf=new Map();for(const t of lib())if(t.ev&&live(t)){const end=t.to||"";nmOf.set(t.ev,evn(t));if(!m.has(t.ev)||end>m.get(t.ev))m.set(t.ev,end)}return[...m].map(([k,e])=>[nmOf.get(k),e])}
+const daysLeft=end=>{if(!end)return"";const a=new Date(todayKey()+"T00:00:00"),b=new Date(end+"T00:00:00");const n=Math.round((b-a)/864e5);return n<=0?L("今天最后一天","last day today"):L(`还剩 ${n+1} 天`,`${n+1} days left`)};
+/* spins left now: a new day gives 3; once out, 2 more after the 6-hour recharge */
+function spinsLeft(){if(st.day!==todayKey())return SPINS;if(st.left<=0&&st.refillAt&&Date.now()>=st.refillAt)return REFILL;return st.left}
+const usedToday=()=>spinsLeft()<=0&&!st.cur&&!testMode;
+const untilRefill=()=>{const ms=Math.max(0,st.refillAt-Date.now()),h=Math.floor(ms/3600e3),m=Math.ceil(ms%3600e3/60e3);
+ const mm=m===60?0:m,hh=m===60?h+1:h;return L(hh?`${hh} 小时 ${mm} 分`:`${mm} 分钟`,hh?`${hh}h ${mm}m`:`${mm} min`)};
+
+/* galaxy inside the orb */
+{const g=$("gal"),C=["#bff6ff","#7fe9ff","#ff9fd8","#ffffff","#d4c2ff","#ffd9a8"];let h="";
+ for(let a=0;a<2;a++)for(let i=0;i<380;i++){const t=i/380,r=10+t*150,th=a*Math.PI+t*3.4*Math.PI/1.15,j=(Math.random()-.5)*(5+t*16),j2=(Math.random()-.5)*(5+t*16);
+  const x=250+Math.cos(th)*r+j,y=230+Math.sin(th)*r+j2;h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(Math.random()*1.6+.4).toFixed(2)}" fill="${C[(Math.random()*C.length)|0]}" opacity="${(.45+Math.random()*.55).toFixed(2)}"/>`}
+ let soft="";for(let a=0;a<2;a++)for(let i=0;i<22;i++){const t=.12+i/25,r=10+t*150,th=a*Math.PI+t*3.4*Math.PI/1.15;
+  soft+=`<circle cx="${(250+Math.cos(th)*r).toFixed(1)}" cy="${(230+Math.sin(th)*r).toFixed(1)}" r="${(8+t*10).toFixed(1)}" fill="${i%3?"#5fe3ff":"#ff7fd0"}" opacity=".55"/>`}
+ $("galSoft").innerHTML=soft;
+ for(let i=0;i<120;i++){const r=Math.sqrt(Math.random())*148,th=Math.random()*6.283;h+=`<circle cx="${(250+Math.cos(th)*r).toFixed(1)}" cy="${(230+Math.sin(th)*r).toFixed(1)}" r="${(Math.random()*.9+.3).toFixed(2)}" fill="#fff" opacity=".7"/>`}
+ $("galDots").innerHTML=h;
+ /* star-chart grid: parallels and meridians */
+ let gr="";for(const r of [40,80,120])gr+=`<circle cx="250" cy="230" r="${r}"/>`;
+ for(let k=0;k<6;k++){const an=k*30;gr+=`<ellipse cx="250" cy="230" rx="${(146*Math.abs(Math.cos(an*Math.PI/180))).toFixed(1)}" ry="146" transform="rotate(${an} 250 230)"/>`}
+ $("galGrid").innerHTML=gr;
+ /* constellation lines (shapes after real star patterns) */
+ const CON=[
+  {o:[-95,-70],s:1,p:[[0,0],[16,14],[30,-2],[46,12],[60,-6]],c:"#c9a7ff"},           /* Cassiopeia W */
+  {o:[55,-95],s:1,p:[[0,0],[0,52],[0,22],[-24,14],[24,30],[0,22]],c:"#c9a7ff"},        /* Cygnus cross */
+  {o:[70,25],s:1,p:[[0,0],[38,-4],[42,34],[4,38],[0,0],[-26,-14]],c:"#ffb8e6"},        /* Pegasus square */
+  {o:[-60,40],s:1,p:[[0,0],[-14,-30],[6,-46],[24,-28],[18,2],[0,0]],c:"#c9a7ff"},     /* Cepheus house */
+  {o:[-40,95],s:1,p:[[0,0],[22,-8],[44,4],[62,-4],[80,10]],c:"#9fe9ff"},              /* Pisces line */
+  {o:[-120,10],s:1,p:[[0,0],[10,-24],[30,-30],[24,-6],[10,-24]],c:"#ffb8e6"}];         /* small triangle */
+ let ln="";for(const k of CON){const P=k.p.map(([x,y])=>[250+k.o[0]+x,230+k.o[1]+y]);
+  ln+=`<polyline points="${P.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${k.c}" stroke-opacity=".75" stroke-width="1.3" stroke-linejoin="round"/>`;
+  const seen=new Set();for(const q of P){const key=q.join();if(seen.has(key))continue;seen.add(key);
+   ln+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.5" fill="${k.c}" opacity=".25"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2" fill="#fff"/>`}}
+ $("galLines").innerHTML=ln}
+/* orbit ring: layered light bands that flow around the orb, plus orbiting dust */
+{const BANDS=[
+ {rx:232,ry:62,w:12,c:"#ffc46b",o:.16,f:1},
+ {rx:200,ry:46,w:6,c:"#ff9fd8",o:.14,f:1},
+ {rx:244,ry:68,w:.7,c:"#ffffff",o:.5,d:"30 8 4 8 40 10",t:26},
+ {rx:236,ry:64,w:1.1,c:"url(#gRing)",o:.8,d:"45 5 12 5 28 5",t:19},
+ {rx:226,ry:58,w:3,c:"url(#gRing2)",o:.95,d:"60 4 22 14",t:14},
+ {rx:226,ry:58,w:7,c:"#ffe2a8",o:.22,f:1,d:"60 4 22 14",t:14},
+ {rx:220,ry:55,w:1,c:"#fff",o:.85,d:"8 4 2 6 20 4 1 5 30 20",t:10},
+ {rx:214,ry:52,w:1.7,c:"url(#gRing3)",o:.9,d:"38 6 18 6 26 6",t:16},
+ {rx:207,ry:49,w:.9,c:"#ffd9f0",o:.6,d:"12 6 3 9 22 8 6 34",t:12},
+ {rx:200,ry:46,w:.7,c:"#7fe9ff",o:.55,d:"50 10 30 10",t:22},
+ {rx:222,ry:57,w:1.5,c:"#fff",o:.85,d:"1 9",t:7},
+ {rx:210,ry:50,w:1.3,c:"#ffe2a8",o:.75,d:"2 18",t:11}];
+ let back="",front="",css="";
+ BANDS.forEach((b,i)=>{
+  const at=`stroke="${b.c}" stroke-width="${b.w}" opacity="${b.o}" pathLength="100"${b.f?' filter="url(#fGlow)"':""}${b.d?` stroke-dasharray="${b.d}" stroke-linecap="round" class="rf rf${i}"`:""}`;
+  back+=`<path d="M${250+b.rx} 230 A${b.rx} ${b.ry} 0 0 0 ${250-b.rx} 230" ${at}/>`;
+  front+=`<path d="M${250-b.rx} 230 A${b.rx} ${b.ry} 0 0 0 ${250+b.rx} 230" ${at}/>`;
+  if(b.d)css+=`.rf${i}{animation-duration:${b.t*2}s}`});
+ const stl=document.createElementNS("http://www.w3.org/2000/svg","style");stl.textContent=css;$("ringBack").appendChild(stl);
+ $("ringBack").insertAdjacentHTML("beforeend",back);$("ringFront").innerHTML=front;
+ /* same bands for the second ring (it reverses the flow in CSS); thinner lines so the bigger scale doesn't make them heavy */
+ const thin=h=>h.replace(/stroke-width="([\d.]+)"/g,(m,w)=>`stroke-width="${(w/1.35).toFixed(2)}"`);
+ $("ringBack2").innerHTML=thin(back);$("ringFront2").innerHTML=thin(front);
+ /* orbiting dust: each particle has one dot behind the orb and one in front; only the visible half shows */
+ const DC=["#ffffff","#ffe2a8","#7fe9ff","#ffd9f0"],NS="http://www.w3.org/2000/svg",gb=document.createElementNS(NS,"g"),gf=document.createElementNS(NS,"g");
+ $("ringBack").appendChild(gb);$("ringFront").appendChild(gf);
+ const P=Array.from({length:200},()=>{const k=196+Math.random()*52,p={t:Math.random()*6.283,k,ry:k*.26,jx:(Math.random()-.5)*4,jy:(Math.random()-.5)*5,
+  sp:(.0175+Math.random()*.025)*(250/k),r:(Math.random()*1.1+.3).toFixed(2),c:DC[(Math.random()*4)|0],o:.3+.7*Math.random()};
+  for(const g of [gb,gf]){const e=document.createElementNS(NS,"circle");e.setAttribute("r",p.r);e.setAttribute("fill",p.c);g.appendChild(e);(g===gb?p.eb=e:p.ef=e)}return p});
+ const place=()=>{for(const p of P){const x=(250+Math.cos(p.t)*p.k+p.jx).toFixed(1),y=(230+Math.sin(p.t)*p.ry+p.jy).toFixed(1),
+   front=Math.sin(p.t)>0,bright=.35+.65*Math.abs(Math.cos(p.t-2.4)),op=(p.o*bright).toFixed(2);
+   p.eb.setAttribute("cx",x);p.eb.setAttribute("cy",y);p.ef.setAttribute("cx",x);p.ef.setAttribute("cy",y);
+   p.ef.setAttribute("opacity",front?op:0);p.eb.setAttribute("opacity",front?0:op)}};
+ place();
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){let last=performance.now();
+  const step=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;for(const p of P)p.t-=p.sp*dt;place();requestAnimationFrame(step)};requestAnimationFrame(step)}
+ for(const t of [2.2,2.75,1.2]){const x=250+Math.cos(t)*222,y=230+Math.sin(t)*57;
+  $("ringFront").insertAdjacentHTML("beforeend",`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" opacity=".25" filter="url(#fGlow)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#fff"/>`)}}
+/* background constellations behind the orb: some faint, some clear */
+{const B=[
+ {c:1,p:[[10,30],[40,55],[78,42],[100,70]]},
+ {c:0,p:[[175,22],[212,38],[250,14],[290,42],[332,58]]},
+ {c:1,p:[[352,22],[386,50],[420,34],[470,48],[492,14]]},
+ {c:0,p:[[372,140],[412,166],[470,150],[494,208]]},
+ {c:1,p:[[14,330],[46,300],[78,318],[62,364],[14,330]]},
+ {c:0,p:[[418,298],[444,330],[492,318],[474,372]]},
+ {c:0,p:[[4,104],[30,136],[18,168],[46,150]]},
+ {c:0,p:[[112,118],[160,92],[228,84],[300,100]]},
+ {c:1,p:[[120,380],[150,360],[182,374]]},
+ {c:0,p:[[330,372],[360,352],[392,366],[380,388]]}];
+ let h="";for(const k of B){const so=k.c?.7:.22,dr=k.c?2.4:1.5,dop=k.c?1:.5;
+  h+=`<polyline points="${k.p.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#e6dcff" stroke-opacity="${so}" stroke-width="${k.c?1.1:.9}" stroke-linejoin="round"/>`;
+  const seen=new Set();for(const q of k.p){const key=q.join();if(seen.has(key))continue;seen.add(key);
+   if(k.c)h+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="#c9a7ff" opacity=".18"/>`;
+   h+=`<circle cx="${q[0]}" cy="${q[1]}" r="${dr}" fill="#fff" opacity="${dop}"/>`}}
+ $("bgCon").innerHTML=h}
+/* star field */
+const cv=$("stars"),cx=cv.getContext("2d");let pts=[];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function seed(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+ const n=Math.round(innerWidth*innerHeight/5000);
+ pts=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()**3*1.6+.3)*devicePixelRatio,p:Math.random()*6.28,s:.5+Math.random()*1.5,c:Math.random()<.15?(Math.random()<.5?"#bff6ff":"#ffd9f2"):"#ffffff"}))}
+/* Stars twinkle and drift slowly to the side on a soft, rolling wave, like light on water. */
+function tick(t){cx.clearRect(0,0,cv.width,cv.height);const W=cv.width,H=cv.height,k=devicePixelRatio,sec=t/1000;
+ for(const s of pts){let x=s.x,y=s.y;
+  if(!reduce){const dx=sec*(6+s.s*5)*k;x=((s.x+dx)%W+W)%W;y=s.y+Math.sin(sec*.35+x/(260*k)+s.p)*7*k+Math.sin(sec*.21+x/(520*k))*5*k}
+  cx.globalAlpha=reduce?.8:.45+.55*Math.abs(Math.sin(s.p+t/1000*s.s));cx.fillStyle=s.c;cx.beginPath();cx.arc(x,y,s.r,0,6.283);cx.fill()}
+ if(!reduce)requestAnimationFrame(tick)}
+if(reduce){const w=document.getElementById("wv");if(w)w.remove()}
+seed();requestAnimationFrame(tick);addEventListener("resize",()=>{seed();if(reduce)tick(0)});
+
+/* constellation */
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+/* ---------- the constellation: finished troubles fill in pictures ----------
+   Each finished trouble lights the next star of the current picture, in drawing order, and the
+   lines join them so the picture appears bit by bit. Pictures belong to families that grow:
+   the first time a family comes round you get its simple picture, then a detailed one, then
+   new members, and finally a group picture. Holidays bring a seasonal guest picture, and a
+   super trouble summons the next hero. A picture that comes back may be smaller, somewhere
+   else in the sky, or facing the other way. Each player's own run of pictures is kept in
+   st.seq, so it stays the same on every visit.
+   Shapes sit in a 0-1 box (y down) and are made of strokes; a stroke's c = which of its
+   points its last point joins back to (null = an open line). The pen lifts between strokes. */
+const ring=(cx,cy,rx,ry,degs)=>degs.map(a=>[cx+rx*Math.cos(a*Math.PI/180),cy+ry*Math.sin(a*Math.PI/180)]);
+const ST=(p,c=null)=>({p,c});
+const SH={};
+const def=(id,zh,en,icon,asp,strokes,o={})=>(SH[id]={id,zh,en,icon,asp,s:strokes,...o});
+/* the detailed version of a shape: its strokes plus extra ones */
+const more=(id,base,extra)=>def(id,base.zh+"（精细版）",base.en+" (detailed)",base.icon,base.asp,base.s.concat(extra.map(q=>ST(q))),{flip:base.flip});
+/* put a shape into part of a bigger picture: top-left (u0,v0) and height h, in that picture's
+   box; only = which of its strokes to use (group pictures use just the outlines) */
+const put=(sh,u0,v0,h,asp,mirror,only)=>{const w=h*sh.asp/asp;return(only?only.map(i=>sh.s[i]):sh.s).map(t=>ST(t.p.map(([u,v])=>[u0+(mirror?1-u:u)*w,v0+v*h]),t.c))};
+const shSize=sh=>sh.s.reduce((n,t)=>n+t.p.length,0);
+
+/* --- the original pictures and their detailed versions --- */
+const heart=def("heart","爱心","Heart","❤️",1.1,[ST([[.5,.95],[.18,.62],[.02,.30],[.20,.05],[.5,.25],[.80,.05],[.98,.30],[.82,.62]],0)]);
+more("heartD",heart,[[[.14,.76],[.86,.24]],[[.76,.22],[.88,.22],[.86,.34]]]);
+const ball=def("ball","水晶球","Crystal Ball","🔮",1,[ST(ring(.5,.42,.38,.38,[120,163,206,249,292,335,18,60]).concat([[.80,.96],[.20,.96]]),0)]);
+more("ballD",ball,[[[.30,.30],[.36,.18],[.48,.12]],[[.30,.84],[.70,.84]]]);
+const cat=def("cat","猫咪","Cat","🐱",1,[ST([[.5,.98],[.30,.90],[.17,.66],[.18,.38],[.22,.04],[.39,.24],[.61,.24],[.78,.04],[.82,.38],[.83,.66],[.70,.90]],0)],{flip:1});
+more("catD",cat,[[[.33,.52],[.42,.52]],[[.58,.52],[.67,.52]],[[.45,.68],[.50,.72],[.55,.68]],[[.04,.60],[.28,.66]],[[.72,.66],[.96,.60]]]);
+const moon=def("moon","月亮","Moon","🌙",.8,[ST(ring(.5,.5,.48,.48,[270,234,198,162,126,90]).concat(ring(.70,.46,.36,.36,[120,180,240])),0)],{flip:1});
+more("moonD",moon,[[[.86,.14],[.86,.34]],[[.77,.24],[.95,.24]]]);
+const sigma=def("sigma","数学","Math Sign","∑",.85,[ST([[.90,.18],[.86,.04],[.12,.04],[.56,.50],[.12,.96],[.86,.96],[.90,.82]])]);
+more("sigmaD",sigma,[[[.74,.38],[.74,.62]],[[.62,.50],[.86,.50]]]);
+const dino=def("dino","恐龙","Dinosaur","🦕",1.6,[ST([[.06,.12],[.16,.06],[.22,.18],[.34,.42],[.58,.34],[.98,.64],[.70,.62],[.68,.94],[.56,.68],[.40,.94],[.30,.60],[.14,.24]],0)],{flip:1});
+more("dinoD",dino,[[[.12,.12]],[[.40,.36],[.44,.27],[.48,.35],[.52,.26],[.56,.33]]]);
+const dipper=def("dipper","北斗七星","Big Dipper","✨",1.7,[ST([[.02,.20],[.20,.10],[.36,.20],[.50,.36],[.54,.70],[.90,.80],[.94,.42]],3)]);
+more("dipperD",dipper,[[[.99,.02]],[[.235,.05]]]);
+const computer=def("computer","电脑","Computer","🖥️",1.3,[ST([[.06,.04],[.94,.04],[.94,.66],[.60,.66],[.64,.86],[.82,.96],[.18,.96],[.36,.86],[.40,.66],[.06,.66]],0)]);
+more("computerD",computer,[[[.14,.12],[.86,.12],[.86,.56],[.14,.56]],[[.50,.61]]]);
+const prompt=def("prompt","命令行","Prompt",">_",1.3,[ST([[.06,.10],[.26,.29],[.46,.48],[.26,.67],[.06,.86]]),ST([[.56,.90],[.96,.90]])]);
+more("promptD",prompt,[[[.56,.30],[.90,.30]],[[.56,.50],[.78,.50]]]);
+const hero=def("hero","英雄","Hero","🦸",.75,[ST([[.5,.02],[.60,.09],[.57,.19],[.76,.25],[.92,.46],[.68,.48],[.66,.98],[.50,.64],[.34,.98],[.32,.48],[.08,.46],[.24,.25],[.43,.19],[.40,.09]],0)],{flip:1});
+more("heroD",hero,[[[.50,.27],[.56,.33],[.50,.39],[.44,.33]],[[.22,.30],[.04,.92]],[[.78,.30],[.96,.92]]]);
+const rabbit=def("rabbit","兔子","Rabbit","🐰",.8,[ST([[.5,.98],[.28,.88],[.22,.64],[.32,.44],[.24,.06],[.36,.04],[.44,.40],[.56,.40],[.64,.04],[.76,.06],[.68,.44],[.78,.64],[.72,.88]],0)],{flip:1});
+more("rabbitD",rabbit,[[[.40,.62]],[[.60,.62]],[[.46,.74],[.50,.78],[.54,.74]]]);
+def("code","代码","Code","</>",1.4,[ST([[.30,.12],[.05,.50],[.30,.88]]),ST([[.60,.06],[.40,.94]]),ST([[.70,.12],[.95,.50],[.70,.88]])]);
+const star=def("star","星星","Star","⭐",1,[ST(Array.from({length:10},(_,i)=>{const r=i%2?.2:.5,a=(-90+i*36)*Math.PI/180;return[.5+r*Math.cos(a),.54+r*Math.sin(a)]}),0)]);
+more("starD",star,[[[.14,.10],[.22,.18]],[[.86,.10],[.78,.18]]]);
+
+/* --- new family members --- */
+const dog=def("dog","小狗","Dog","🐶",1,[ST([[.5,.10],[.66,.12],[.80,.10],[.94,.40],[.84,.58],[.76,.34],[.74,.62],[.62,.86],[.5,.92],[.38,.86],[.26,.62],[.24,.34],[.16,.58],[.06,.40],[.20,.10],[.34,.12]],0),
+ ST([[.38,.42]]),ST([[.62,.42]]),ST([[.45,.62],[.55,.62],[.50,.69]])],{flip:1});
+const bird=def("bird","小鸟","Bird","🐦",1.4,[ST([[.02,.38],[.16,.24],[.30,.20],[.44,.30],[.66,.40],[.98,.28],[.92,.50],[.66,.66],[.36,.70],[.20,.56],[.14,.44]],0),
+ ST([[.22,.33]]),ST([[.40,.46],[.56,.40],[.72,.52]]),ST([[.46,.71],[.44,.94]]),ST([[.56,.69],[.56,.94]])],{flip:1});
+const fish=def("fish","小鱼","Fish","🐟",1.5,[ST([[.04,.50],[.20,.24],[.44,.12],[.66,.24],[.80,.44],[.98,.18],[.92,.50],[.98,.82],[.80,.56],[.66,.76],[.44,.88],[.20,.76]],0),
+ ST([[.20,.42]]),ST([[.32,.32],[.34,.50],[.32,.68]]),ST([[.36,.14],[.48,.01],[.58,.17]])],{flip:1});
+def("animalTeam","动物朋友","Animal Friends","🐾",2.6,[...put(cat,.03,.30,.66,2.6),...put(dog,.31,.06,.90,2.6,false,[0]),...put(bird,.65,.12,.56,2.6,true,[0])]);
+const lungs=def("lungs","肺","Lungs","🫁",1.1,[ST([[.5,.02],[.5,.20]]),ST([[.38,.40],[.5,.28],[.62,.40]]),
+ ST([[.40,.18],[.22,.26],[.08,.56],[.06,.86],[.20,.96],[.42,.86],[.44,.50]],0),ST([[.60,.18],[.78,.26],[.92,.56],[.94,.86],[.80,.96],[.58,.86],[.56,.50]],0)]);
+def("brain","大脑","Brain","🧠",1.3,[ST([[.10,.60],[.06,.40],[.16,.18],[.36,.06],[.60,.05],[.82,.14],[.95,.34],[.94,.58],[.82,.72],[.60,.76],[.40,.74],[.22,.72]],0),
+ ST([[.62,.80],[.66,.97]]),ST([[.30,.20],[.42,.32],[.36,.48]]),ST([[.56,.16],[.62,.34],[.74,.40]]),ST([[.50,.52],[.66,.58],[.80,.52]])],{flip:1});
+def("hand","手","Hand","✋",.85,[ST([[.32,.98],[.26,.70],[.20,.64],[.04,.42],[.20,.40],[.30,.46],[.28,.08],[.40,.40],[.46,.02],[.52,.40],[.64,.08],[.64,.42],[.82,.22],[.76,.50],[.74,.74],[.68,.98]],0)],{flip:1});
+def("bodyTeam","身体","The Body","🫀",.8,[ST(ring(.5,.10,.10,.08,[0,60,120,180,240,300]),0),ST([[.40,.20],[.08,.28],[.14,.98],[.86,.98],[.92,.28],[.60,.20]],0),
+ ...put(lungs,.21,.30,.42,.8,false,[2,3]),...put(heart,.39,.73,.16,.8)]);
+const heroFly=def("heroFly","飞翔的英雄","Flying Hero","🦸",1.8,[ST([[.02,.42],[.28,.36],[.34,.22],[.44,.20],[.42,.34],[.70,.36],[.98,.30],[.98,.44],[.70,.52],[.40,.54],[.30,.48],[.04,.50]],0),
+ ST([[.46,.36],[.62,.14],[.86,.10]])],{flip:1});
+def("heroShield","持盾英雄","Shield Hero","🛡️",1.1,[...put(hero,.32,0,1,1.1),ST(ring(.17,.56,.15,.17,[0,45,90,135,180,225,270,315]),0)],{flip:1});
+def("heroTeam","英雄小队","Hero Team","🦸",2.4,[...put(hero,.04,.24,.76,2.4,false,[0]),...put(heroFly,.28,.02,.36,2.4,false,[0]),...put(hero,.71,.24,.76,2.4,true,[0])]);
+
+/* --- holiday guests --- */
+def("tree","圣诞树","Christmas Tree","🎄",.8,[ST([[.5,.02],[.70,.30],[.60,.30],[.82,.56],[.68,.56],[.94,.84],[.58,.84],[.58,.98],[.42,.98],[.42,.84],[.06,.84],[.32,.56],[.18,.56],[.40,.30],[.30,.30]],0)]);
+def("firework","烟花","Fireworks","🎆",1,Array.from({length:8},(_,i)=>{const a=i*45*Math.PI/180;return ST([[.5+.12*Math.cos(a),.5+.12*Math.sin(a)],[.5+.46*Math.cos(a),.5+.46*Math.sin(a)]])}));
+def("lantern","红灯笼","Lantern","🏮",.8,[ST([[.38,.06],[.62,.06]]),ST(ring(.5,.48,.42,.34,[270,315,0,45,90,135,180,225]),0),ST([[.34,.20],[.28,.48],[.34,.76]]),ST([[.66,.20],[.72,.48],[.66,.76]]),ST([[.5,.86],[.5,.98]])]);
+def("twoHearts","两颗心","Two Hearts","💕",1.4,[...put(heart,.04,.26,.70,1.4),...put(heart,.42,.04,.70,1.4)]);
+def("mooncake","月饼","Mooncake","🥮",1,[ST(ring(.5,.5,.46,.46,[0,30,60,90,120,150,180,210,240,270,300,330]),0),ST(ring(.5,.5,.2,.2,[0,60,120,180,240,300]),0)]);
+def("pumpkin","南瓜灯","Pumpkin","🎃",1.2,[ST(ring(.5,.56,.46,.40,[270,300,330,0,30,60,90,120,150,180,210,240]),0),ST([[.48,.18],[.52,.02],[.60,.04]]),
+ ST([[.32,.46],[.40,.36],[.44,.48]]),ST([[.56,.48],[.60,.36],[.68,.46]]),ST([[.34,.70],[.50,.78],[.66,.70]])]);
+def("leaf","枫叶","Maple Leaf","🍁",1,[ST([[.5,.02],[.58,.22],[.74,.14],[.70,.36],[.94,.36],[.78,.52],[.86,.68],[.58,.64],[.52,.80],[.48,.80],[.42,.64],[.14,.68],[.22,.52],[.06,.36],[.30,.36],[.26,.14],[.42,.22]],0),ST([[.5,.86],[.5,.98]])]);
+def("cake","生日蛋糕","Birthday Cake","🎂",1.1,[ST([[.10,.50],[.90,.50],[.90,.96],[.10,.96]],0),ST([[.10,.72],[.90,.72]]),
+ ST([[.30,.46],[.30,.32]]),ST([[.5,.46],[.5,.28]]),ST([[.70,.46],[.70,.32]]),ST([[.30,.22]]),ST([[.5,.18]]),ST([[.70,.22]])]);
+
+/* families, in the order they take turns; each grows through its stages */
+const FAMILIES=[
+ {id:"body",stages:["heart","heartD","lungs","brain","hand","bodyTeam"]},
+ {id:"magic",stages:["ball","ballD"]},
+ {id:"animals",stages:["cat","catD","dog","bird","fish","animalTeam"]},
+ {id:"sky",stages:["moon","moonD"]},
+ {id:"math",stages:["sigma","sigmaD"]},
+ {id:"dino",stages:["dino","dinoD"]},
+ {id:"dipper",stages:["dipper","dipperD"]},
+ {id:"tech",stages:["computer","computerD"]},
+ {id:"prompt",stages:["prompt","promptD"]},
+ {id:"heroes",stages:["hero","heroD","heroFly","heroShield","heroTeam"]},
+ {id:"rabbit",stages:["rabbit","rabbitD"]},
+ {id:"code",stages:["code"]},
+ {id:"star",stages:["star","starD"]}];
+const SEASONAL={xmas:"tree",newyear:"firework",cny:"lantern",valentine:"twoHearts",midautumn:"mooncake",halloween:"pumpkin",thanksgiving:"leaf",birthday:"cake"};
+/* a family's picture on its n-th turn; after the last stage it goes round again from stage 2 */
+const stageOf=(fam,n)=>{const L=fam.stages.length;return fam.stages[n<L?n:L>1?1+((n-1)%(L-1)):0]};
+const turns=(seq,fid)=>seq.filter(q=>q.f===fid).length;
+/* the next family in turn (holiday guests and summoned heroes don't move the turn on) */
+function autoNext(seq){let last=-1;for(let i=seq.length-1;i>=0;i--){if(!seq[i].why){last=FAMILIES.findIndex(f=>f.id===seq[i].f);break}}
+ const fam=FAMILIES[(last+1)%FAMILIES.length];return{f:fam.id,id:stageOf(fam,turns(seq,fam.id))}}
+/* choosing the next picture: a holiday guest, a hero a super trouble summoned, or the next in turn */
+function chooseNext(seq){let th=null;try{th=theme}catch(e){}
+ const y=new Date().getFullYear(),sid=th?SEASONAL[th]:null;
+ if(sid&&!seq.some(q=>q.id===sid&&q.y===y))return{f:null,id:sid,why:"holiday",y};
+ if(st.summon){st.summon=false;const fam=FAMILIES.find(f=>f.id==="heroes");return{f:"heroes",id:stageOf(fam,turns(seq,"heroes")),why:"super"}}
+ return autoNext(seq)}
+const covered=seq=>seq.reduce((n,q)=>n+shSize(SH[q.id]),0);
+/* keep the run valid: drop unknown pictures, and fill in any missing ones (older saves) */
+function fixSeq(){st.seq=(st.seq||[]).filter(q=>SH[q.id]);while(covered(st.seq)<st.total)st.seq.push(autoNext(st.seq))}
+/* which picture the n-th finished trouble (0-based) belongs to, and where that picture starts */
+function picOf(n){let start=0;for(let i=0;i<st.seq.length;i++){const q=st.seq[i],sz=shSize(SH[q.id]);if(n<start+sz)return{item:q,i,start};start+=sz}
+ return{item:autoNext(st.seq),i:st.seq.length,start}}
+const picName=sh=>L(sh.zh,"The "+sh.en);
+/* where a picture sits: centred and full size the first time; when it comes back it may be
+   smaller, somewhere else, or (animals, heroes and other figures) facing the other way */
+function layout(i,sh){const again=st.seq.slice(0,i).some(q=>q.id===sh.id);
+ let H=210,W=H*sh.asp;if(W>560){W=560;H=W/sh.asp}
+ if(!again)return{H,W,left:300-W/2,top:(260-H)/2,mirror:false};
+ const k=.66+rnd(i*7+1)*.34;H*=k;W*=k;
+ return{H,W,left:20+rnd(i*7+2)*(560-W),top:12+rnd(i*7+3)*(236-H),mirror:!!sh.flip&&rnd(i*7+4)<.5}}
+/* a star's shape by level: small = round dot, medium = four-point sparkle,
+   big = five-point star, super = a large eight-point burst */
+function starShape(lv,x,y,c){
+ const pts=(n,ro,ri)=>{let d="";for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=(-90+i*180/n)*Math.PI/180;d+=(i?"L":"M")+(x+r*Math.cos(a)).toFixed(1)+" "+(y+r*Math.sin(a)).toFixed(1)}return`<path d="${d}Z" fill="${c}"/>`};
+ if(lv==="m")return pts(4,7,1.8);
+ if(lv==="b")return pts(5,7.4,3);
+ if(lv==="x")return pts(8,11,4)+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#fff"/>`;
+ return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${c}"/>`}
+function drawSky(){
+ fixSeq();
+ const all=st.done,n=st.total,svg=$("sky");
+ const cur=n?picOf(n-1):{item:st.seq[0]||autoNext([]),i:0,start:0},item=cur.item,sh=SH[item.id];
+ const size=shSize(sh),filled=n?n-cur.start:0,complete=filled===size;
+ const lay=layout(cur.i,sh);
+ const spots=[];for(const t of sh.s)for(const [u,v] of t.p)spots.push({x:lay.left+(lay.mirror?1-u:u)*lay.W,y:lay.top+v*lay.H});
+ /* this picture's stars are the newest ones in the history (off > 0 only for very old saves) */
+ const d=filled?all.slice(-filled):[],off=filled-d.length;
+ const P=d.map((o,i)=>({...spots[i+off],o}));
+ skyInfo(null,n);
+ const why=item.why==="holiday"?L("节日来客：","Holiday guest: "):item.why==="super"?L("超级麻烦召唤：","Summoned by a super trouble: "):"";
+ const nm=esc(picName(sh)),ic=esc(sh.icon);
+ $("skyprog").innerHTML=complete
+  ?L(`星座完成：${ic} <b>${nm}</b>！下一颗星会开始新的图案。`,`Constellation complete: ${ic} <b>${nm}</b>! Your next star starts a new picture.`)
+  :why?`${esc(why)}${ic} <b>${nm}</b> · `+L(`${filled} / ${size} 颗星`,`${filled} / ${size} stars`)
+  :L(`正在拼：${ic} <b>${nm}</b> · ${filled} / ${size} 颗星`,`Now forming: ${ic} <b>${nm}</b> · ${filled} / ${size} stars`);
+ /* finished pictures, with a count when one has been made more than once */
+ const tally=new Map();for(const q of st.seq.slice(0,cur.i+(complete?1:0))){const t=SH[q.id];tally.set(t,(tally.get(t)||0)+1)}
+ $("skydone").innerHTML=[...tally].map(([t,c])=>`<span>${esc(t.icon)} ${esc(L(t.zh,t.en))}${c>1?" ×"+c:""}</span>`).join("");
+ /* soft glow around each star: brightest at the centre, fading out to nothing at the edge */
+ let h=`<defs>${Object.keys(COL).map(k=>`<radialGradient id="glow-${k}"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".95"/><stop offset=".3" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset=".65" stop-color="${COL[k]}" stop-opacity=".12"/><stop offset="1" stop-color="${COL[k]}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
+ h+=`<filter id="glintBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>`;
+ /* the lines of the first m stars, stroke by stroke; a finished closed stroke joins back up.
+    si = the star's place in the picture, ei = its drawn star (for the spark) */
+ const lines=m=>{const out=[];let g=0;for(const t of sh.s){const seg=[];for(let j=0;j<t.p.length;j++,g++)if(g<m)seg.push({...spots[g],si:g,ei:g-off});
+  if(seg.length===t.p.length&&t.c!==null){const k=g-t.p.length+t.c;seg.push({...spots[k],si:k,ei:k-off})}if(seg.length)out.push(seg)}return out};
+ const dOf=segs=>segs.map(seg=>seg.map((q,i)=>(i?"L":"M")+q.x.toFixed(1)+" "+q.y.toFixed(1)).join("")).join("");
+ /* faint outline and empty spots of the whole picture, so you can see what's forming */
+ if(!complete)h+=`<path d="${dOf(lines(size))}" fill="none" stroke="rgba(190,180,255,.08)" stroke-width="1" stroke-dasharray="3 5"/>`
+  +spots.slice(filled).map(q=>`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="1.6" fill="rgba(210,205,255,.28)"/>`).join("");
+ /* the lit lines; the travelling spark follows them one after another */
+ const segs=lines(filled),path=segs.flat();
+ const pts=path.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ");
+ if(path.length>1)h+=`<path d="${dOf(segs)}" fill="none" stroke="rgba(190,180,255,${complete?.4:.22})" stroke-width="1.2" stroke-linejoin="round"/>`
+  +`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="17.5 982.5" filter="url(#glintBlur)"/>`
+  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" stroke-dasharray="8.5 991.5"/>`
+  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round" stroke-dasharray="3.5 996.5"/>`;
+ h+=P.map((q,i)=>{const c=COL[q.o.lv],r=q.o.lv==="x"?7:q.o.lv==="b"?5.5:q.o.lv==="m"?4.5:3.5;
+  const k=cur.start+i,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2),x=q.x.toFixed(1),y=q.y.toFixed(1);
+  return `<g class="st" tabindex="0" role="img" style="--tw:${tw}s;--tdl:-${tdl}s" data-k="${i}" aria-label="${esc(starLabel(q.o))}"><circle class="halo" cx="${x}" cy="${y}" r="${r*3.6}" fill="url(#glow-${q.o.lv})" opacity=".55"/>${starShape(q.o.lv,q.x,q.y,c)}${q.o.v?`<circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
+ svg.innerHTML=h;
+ svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,n)},
+  off2=()=>{g.classList.remove("on");skyInfo(null,n)};
+  g.onmouseenter=on;g.onfocus=on;g.onclick=on;g.onmouseleave=off2;g.onblur=off2});
+ if(complete)svg.classList.add("complete");else svg.classList.remove("complete");
+ glintSetup(path)
+}
+/* when the star just finished completes a picture: the host celebrates and the bells sparkle */
+function celebrateIfComplete(){const n=st.total,c=picOf(n-1),sh=SH[c.item.id];
+ if(n-c.start!==shSize(sh))return;
+ setTimeout(()=>{say({text:L(`星座完成：${sh.icon} ${sh.zh}！你的星空又多了一幅画。`,`Constellation complete: ${sh.icon} ${picName(sh)}! Your sky has a new picture.`),tone:""});musicSparkle()},2600)}
+/* The spark on the constellation line travels star to star: it moves along one line, fades
+   into the star it reaches (which lights up for a moment), rests, then sets off for the next
+   star. After the last star it rests a little longer and starts over from the first. */
+const GL={len:[17.5,8.5,3.5],speed:1000/13.2,pause:1.2,endPause:2.4,fade:.35,raf:0};
+function glintSetup(P){cancelAnimationFrame(GL.raf);
+ const svg=$("sky"),els=[...svg.querySelectorAll(".glint-glow,.glint")],stars=[...svg.querySelectorAll(".st")];
+ if(P.length<2||reduce||!els.length)return;
+ /* where each star sits along the line, in the line's 0-1000 units */
+ const seg=[];let len=0;for(let i=1;i<P.length;i++){const dd=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);seg.push(dd);len+=dd}
+ const cum=[0];for(const dd of seg)cum.push(cum[cum.length-1]+dd/len*1000);
+ const steps=[];let t=0;
+ for(let i=0;i<seg.length;i++){const dur=(cum[i+1]-cum[i])/GL.speed;steps.push({t0:t,t1:t+dur,a:cum[i],b:cum[i+1],star:i+1});t+=dur+(i===seg.length-1?GL.endPause:GL.pause)}
+ const total=t,start=performance.now();let lastStar=-1;
+ const place=(pos,alpha)=>els.forEach((e,j)=>{const a=Math.min(GL.len[j],pos);
+  e.setAttribute("stroke-dasharray",`${a.toFixed(2)} ${(1000-a).toFixed(2)}`);e.setAttribute("stroke-dashoffset",(a-pos).toFixed(2));e.style.opacity=String(alpha)});
+ const frame=now=>{const tt=((now-start)/1000)%total;let pos=0,alpha=1,at=-1;
+  for(let i=0;i<steps.length;i++){const st=steps[i],nx=steps[i+1];
+   if(tt<st.t1){pos=st.a+(st.b-st.a)*Math.max(0,tt-st.t0)/(st.t1-st.t0);break}
+   if(!nx||tt<nx.t0){pos=st.b;at=st.star;alpha=Math.max(0,1-(tt-st.t1)/GL.fade);break}}
+  place(pos,alpha);
+  if(at!==lastStar){lastStar=at;const g=P[at]?stars[P[at].ei??P[at].si??at]:null;if(g){g.classList.add("hit");setTimeout(()=>g.classList.remove("hit"),700)}}
+  GL.raf=requestAnimationFrame(frame)};
+ GL.raf=requestAnimationFrame(frame)}
+const starLabel=o=>nm(o.lv)+(o.v?L(" · 已审核"," · verified"):"")+" · "+o.date+" · "+locT(o).text;
+/* the line under the constellation: the hovered star's trouble, or a hint */
+function skyInfo(o,count){const el=$("skyinfo");if(!el)return;
+ if(o){el.innerHTML=`<b>${esc(nm(o.lv)+(o.v?L(" · 已审核"," · verified"):"")+" · "+o.date)}</b>　${esc(locT(o).text)}`;return}
+ el.textContent=count?L("把鼠标移到星星上（手机上点一下），看看它是哪个麻烦。","Hover over a star (or tap it) to see its trouble."):""}
+function show(){
+ const c=st.cur;
+ $("portal").classList.toggle("lit",!!c);
+ const used=usedToday();
+ if(c){const lc=locT(c);$("lv").hidden=false;$("lv").className="lv "+c.lv;$("lv").textContent=nm(c.lv)+(lc.ev?L(" · 限时："," · Limited: ")+lc.ev:"");$("task").textContent=lc.text;
+  if(c.req){const ri=REQ.indexOf(c.req);$("req").textContent=ri>=0?L(REQ[ri],REQ_EN[ri]):c.req}}
+ else{$("lv").hidden=true;$("task").innerHTML=used?L(`这一轮的机会用完了。<br>${untilRefill()}后水晶球会再转起来，再送 ${REFILL} 次。`,`You're out of spins for now.<br>The crystal ball recharges in ${untilRefill()} with ${REFILL} more.`):IDLE()}
+ const left=spinsLeft();
+ $("spins").textContent=testMode?L("测试模式：不限次数","Test mode: unlimited spins")
+  :left>0?L(`现在还能转 ${left} 次`,`Spins left: ${left}`)
+  :L(`${untilRefill()}后再送 ${REFILL} 次`,`Next ${REFILL} spins in ${untilRefill()}`);
+ $("done").disabled=!c;$("skip").disabled=!c||c.lv==="x";$("draw").disabled=!!c||used;$("ai").disabled=!sample||!!c||used;
+ $("draw").textContent=used?L("水晶球充能中","Recharging"):st.debt>=3?L("召唤超级麻烦","Summon super trouble"):L("转动水晶球","Spin the crystal ball");
+ const evs=activeEvents();$("events").innerHTML=evs.map(([n,e])=>`<span class="ev">${L("限时活动：","Limited event: ")}${esc(n)}${e?" · "+esc(daysLeft(e)):""}</span>`).join("");
+ $("holes").innerHTML=[0,1,2].map(i=>i<st.debt?`<div class="hole on"><span>${L("黑洞","Black hole")}</span></div>`:`<div class="hole">${L("星空","Open sky")}</div>`).join("");
+ $("debtMsg").textContent=st.debt>=3?L("黑洞连成一线！下一次水晶球只会转出超级麻烦。","The black holes are in a line! The next spin can only give super trouble."):L(`已有 ${st.debt} / 3 个黑洞`,`${st.debt} / 3 black holes`);
+ const n=st.total,cnt=k=>st.cnt[k]||0;
+ const rank=n>=500?L("麻烦宇宙传说","Legend of the Trouble Universe"):n>=200?L("星座守护者","Keeper of the Constellations"):n>=100?L("彗星骑士","Comet Rider"):n>=50?L("星云建筑师","Nebula Builder"):n>=20?L("麻烦银河之主","Lord of the Trouble Galaxy"):n>=10?L("星际捣蛋师","Interstellar Prankster"):n>=5?L("见习魔法师","Apprentice Wizard"):n>=1?L("新生星辰","Newborn Star"):L("无聊的尘埃","Bored Stardust");
+ const sk=(st.lastDone===todayKey()||st.lastDone===yKey())?st.streak:0;
+ $("stats").innerHTML=L(`<div><b>${sk} 天</b>连续完成</div><div><b>${n}</b>点亮的星</div><div><b>${cnt("s")} / ${cnt("m")} / ${cnt("b")}</b>小 / 中 / 大</div><div><b>${cnt("x")}</b>超级麻烦</div><div><b>${rank}</b>当前称号</div>`,
+  `<div><b>${sk}</b>day streak</div><div><b>${n}</b>stars lit</div><div><b>${cnt("s")} / ${cnt("m")} / ${cnt("b")}</b>small / medium / big</div><div><b>${cnt("x")}</b>super troubles</div><div><b>${esc(rank)}</b>your title</div>`);
+ drawSky();
+}
+function draw(){
+ if(st.cur)return;
+ if(usedToday()){say(line("used"));return}
+ const lv=st.debt>=3?"x":(r=>r<.55?"s":r<.9?"m":"b")(Math.random());
+ $("portal").classList.add("fast");$("draw").disabled=true;musicSparkle();
+ setTimeout(()=>{$("portal").classList.remove("fast");st.cur=pickTask(lv);countSpin();save();show();const ev=locT(st.cur).ev;say(ev?line("event",{ev}):line(lv==="x"?"x":"draw"))},reduce?0:1100);
+}
+function countSpin(){const tk=todayKey(),left=spinsLeft();if(st.day!==tk){st.day=tk;st.seen=[]}st.last=tk;
+ if(!testMode){st.left=Math.max(0,left-1);st.refillAt=st.left===0?Date.now()+WAIT:0}
+ if(st.cur&&st.cur.id)st.seen=st.seen.concat(st.cur.id).slice(-10)
+}
+$("draw").onclick=draw;$("portal").onclick=draw;
+$("portal").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();draw()}};
+const REQ=["照片里比出 3 根手指","照片里露出你的一只鞋","照片角落放一张写着今天日期的纸条","照片里比一个心","照片里出现一样蓝色的东西","用歪 45 度的角度拍"];
+function finish(verified){const c=st.cur;if(!c)return;st.done.push({lv:c.lv,id:c.id,text:c.text,date:today(),v:!!verified,ev:c.ev||""});
+ if(c.lv==="x")st.summon=true;
+ fixSeq();if(st.total>=covered(st.seq))st.seq.push(chooseNext(st.seq));  /* this star starts a new picture */
+ st.total=(st.total||0)+1;st.cnt[c.lv]=(st.cnt[c.lv]||0)+1;celebrateIfComplete();
+ const tk=todayKey();if(st.lastDone!==tk){st.streak=st.lastDone===yKey()?(st.streak||0)+1:1;st.lastDone=tk}
+ if(c.lv==="x"){st.debt=0;say(line("clear"))}else say(line("done"));st.cur=null;closeProof();save();show();if(st.streak>1&&st.lastDone===todayKey())say(line("streak",{n:st.streak}))}
+let photoBlob=null;
+function closeProof(){$("proof").hidden=true;$("photo").value="";photoBlob=null;$("prev").style.display="none";$("check").disabled=true;$("pmsg").textContent=STANDALONE?L("照片不会上传或保存。别拍陌生人的脸。","Photos aren't uploaded or saved. Don't photograph strangers' faces."):L("照片只发给 AI 看一次，不会保存或公开。别拍陌生人的脸。","The photo is shown to the AI once and isn't saved or shared. Don't photograph strangers' faces.")}
+$("done").onclick=()=>{const c=st.cur;if(!c)return;
+ if(c.lv==="s"){finish(false);return}
+ if(!c.req){c.req=pick(REQ);save()}
+ {const ri=REQ.indexOf(c.req);$("req").textContent=ri>=0?L(REQ[ri],REQ_EN[ri]):c.req}$("proof").hidden=false;$("photo").focus();say(line("proof"))};
+$("cancelP").onclick=closeProof;
+$("photo").onchange=async()=>{const f=$("photo").files[0];if(!f)return;
+ try{const bm=await createImageBitmap(f),k=Math.min(1,1024/Math.max(bm.width,bm.height)),cv2=document.createElement("canvas");
+  cv2.width=Math.round(bm.width*k);cv2.height=Math.round(bm.height*k);cv2.getContext("2d").drawImage(bm,0,0,cv2.width,cv2.height);
+  photoBlob=await new Promise(r=>cv2.toBlob(r,"image/jpeg",.85));
+  $("prev").src=cv2.toDataURL("image/jpeg",.6);$("prev").style.display="block";$("check").disabled=false;
+ }catch(e){$("pmsg").textContent=L("这张图读不出来，换一张试试。","Couldn't read this image, try another one.")}};
+$("check").onclick=async()=>{const c=st.cur;if(!c||!photoBlob)return;
+ if(!sample||!imgOK){$("pmsg").textContent=STANDALONE?L("已收到照片，按诚信算你完成。","Photo received. On your honor, it counts as done."):L("这里用不了 AI 审核，先按诚信算你完成（星星不带认证标记）。","AI checking isn't available here, so it counts on your honor (the star won't get a verified mark).");finish(false);return}
+ $("check").disabled=true;$("pmsg").textContent="宇宙正在端详你的照片……";
+ const prompt=`你是“麻烦公司”的星际审核官，公正、有点幽默。
+用户的任务：${c.text}
+今日暗号（照片里必须能看出来）：${c.req}
+请看照片判断：1) 照片内容是否合理地对应这个任务（宽松一点，只要看得出是在做这件事或完成后的现场即可）；2) 是否满足今日暗号。
+两项都满足才算通过。只输出 JSON：{"pass":true或false,"comment":"一句 30 字内的点评，通过就夸，不通过就说缺了什么"}`;
+ try{const r=await sample(prompt,{images:[photoBlob],cache:false,modelTier:"quick"});
+  const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
+  const cm=String(j.comment||"");
+  if(j.pass===true){say(cm?{text:cm,tone:""}:line("pass"));finish(true)}
+  else{$("pmsg").textContent="没通过："+(cm||"照片对不上任务或暗号。")+" 可以重拍再试。";say(line("fail"));$("check").disabled=false}
+ }catch(e){$("pmsg").textContent=e&&e.code==="rate_limited"?"审核官累了，过一会儿再试。":e&&e.code==="not_granted"?"没有授权 AI，无法审核。":"审核信号断了，再点一次试试。";$("check").disabled=false}};
+$("skip").onclick=()=>{if(!st.cur||st.cur.lv==="x")return;st.debt=Math.min(3,st.debt+1);st.cur=null;closeProof();save();show();say(line("skip"))};
+$("reset").onclick=()=>{st=BLANK();closeProof();save();show();say(line("reset"))};
+/* ---------- language switch: also saves the choice for the rest of the site ---------- */
+let syncPair=null;
+function setSync(pair){syncPair=pair;$("sync").textContent=L(pair[0],pair[1])}
+function applyLang(){
+ $("portal").setAttribute("aria-label",L("转动水晶球，领取麻烦","Spin the crystal ball to get a trouble"));
+ $("photo").setAttribute("aria-label",L("上传证明照片","Upload a photo as proof"));$("prev").alt=L("照片预览","Photo preview");
+ $("langsw").setAttribute("aria-label",L("Switch to English","切换到中文"));
+ if(syncPair)$("sync").textContent=L(syncPair[0],syncPair[1]);
+ if($("proof").hidden)closeProof();
+ show()}
+$("langsw").onclick=()=>{LANG=LANG==="en"?"zh":"en";document.documentElement.lang=LANG==="en"?"en":"zh-CN";
+ try{localStorage.setItem("language",LANG)}catch(e){}
+ applyLang();say(usedToday()?line("used"):line("greet"))};
+applyLang();
+/* load the limited-time troubles (checked, so a bad entry can't break the page) */
+fetch("events.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(!Array.isArray(a))return;
+ const ok=d=>!d||/^\d{4}-\d{2}-\d{2}$/.test(d);
+ EVENTS=a.filter(t=>t&&typeof t.id==="string"&&NAME[t.lv]&&t.lv!=="x"&&typeof t.text==="string"&&t.text&&ok(t.from)&&ok(t.to))
+  .map(t=>({id:t.id,lv:t.lv,text:t.text.slice(0,200),text_en:String(t.text_en||"").slice(0,300),ev:String(t.ev||"").slice(0,20),ev_en:String(t.ev_en||"").slice(0,40),from:t.from||"",to:t.to||"",on:t.on!==false}));
+ show()}).catch(()=>{});
+setInterval(()=>{if(!st.cur&&st.refillAt)show()},30e3);
+
+$("ai").disabled=true;
+if(STANDALONE){const k=$("ai").closest(".card");if(k)k.hidden=true}
+say(usedToday()?line("used"):line("greet"));
+(async()=>{try{sample=await claude.use("sample");if(sample){try{imgOK=!!(await sample.limits()).images}catch(e){imgOK=false}}}catch(e){sample=null}
+ if(sample)show();else $("aiMsg").textContent="这个视图里用不了 AI 生成，水晶球照样能玩。"})();
+$("ai").onclick=async()=>{
+ if(!sample)return;
+ if(st.cur){$("aiMsg").textContent="先把手上这个麻烦搞定或跳过。";return}
+ if(usedToday()){$("aiMsg").textContent="今天的麻烦已经领过了，明天再来。";return}
+ const lv=$("lvl").value,mood=$("mood").value,city=$("city").value.trim().slice(0,40);
+ $("ai").disabled=true;$("aiMsg").textContent="宇宙正在憋坏主意……";
+ const prompt=`你是“麻烦公司”的星际麻烦主持人：神秘、有点魔法感、嘴贫爱激将，但心地善良。
+为用户现编一个“${NAME[lv]}”任务，让无聊的生活变有趣。
+用户心情：${mood}。所在城市：${city||"未知"}。今天是 ${todayKey()}。${activeEvents().length?"正在进行的限时活动："+activeEvents().map(x=>x[0]).join("、")+"，任务可以带一点活动的味道。":""}
+规则：必须安全、合法、免费或花费很少，不骚扰陌生人，不涉及酒精或危险动作；小麻烦 5 分钟内，中麻烦半天内，大麻烦一天内。任务要具体、可执行、有点出乎意料。
+只输出 JSON，不要别的字：{"task":"任务内容，一到两句","host":"一句带宇宙或魔法味道的激将，20 字内"}`;
+ try{
+  const r=await sample(prompt,{cache:false,modelTier:"quick"});
+  const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
+  if(!j.task)throw new Error("empty");
+  st.cur={lv,text:String(j.task).slice(0,200),ev:""};countSpin();save();show();say(j.host?String(j.host).slice(0,60):line("draw"));
+  $("aiMsg").textContent="宇宙已出题，看上面。";
+ }catch(e){
+  $("aiMsg").textContent=e&&e.code==="rate_limited"?"宇宙累了，过一会儿再试。":e&&e.code==="not_granted"?"没有授权，AI 生成不可用。":"这次信号没接上，再点一次试试。";
+ }finally{show()}
+};
+
+/* ---------- admin ---------- */
+let editId=null,delArm=null;
+const statusOf=t=>t.on===false?"停用":t.from&&t.from>todayKey()?"未开始":t.to&&t.to<todayKey()?"已结束":t.ev?"活动中":"常驻";
+function renderAdmin(){if($("admin").hidden)return;
+ const f=$("aFilter").value,q=$("aSearch").value.trim();
+ const L=(TASKS||[]).filter(t=>(f==="all"||statusOf(t)===f)&&(!q||t.text.includes(q)||t.ev.includes(q)))
+  .sort((a,b)=>(a.ev||"").localeCompare(b.ev||"")||"smbx".indexOf(a.lv)-"smbx".indexOf(b.lv));
+ const counts={};for(const t of TASKS||[])counts[statusOf(t)]=(counts[statusOf(t)]||0)+1;
+ $("aMsg").textContent=TASKS?`题库共 ${TASKS.length} 条：`+Object.entries(counts).map(([k,v])=>k+" "+v).join("，"):"题库加载中……";
+ $("aList").innerHTML=L.length?L.map(t=>`<div class="arow${t.on===false?" off":""}"><span class="lv ${t.lv}">${NAME[t.lv]}</span><div><div>${esc(t.text)}</div><div class="meta">${t.ev?esc(t.ev)+" · ":""}${t.from||t.to?esc((t.from||"…")+" 至 "+(t.to||"…")):"不限日期"}<span class="tag">${statusOf(t)}</span></div></div>
+  <div class="btns"><button data-a="edit" data-id="${esc(t.id)}">编辑</button><button data-a="toggle" data-id="${esc(t.id)}">${t.on===false?"启用":"停用"}</button><button data-a="del" data-id="${esc(t.id)}">${delArm===t.id?"确认删除":"删除"}</button></div></div>`).join(""):'<p class="mut">没有符合的任务。</p>'}
+function clearForm(){editId=null;$("aText").value="";$("aEv").value="";$("aFrom").value="";$("aTo").value="";$("aSave").textContent="添加任务";for(const id of ["aFrom","aTo"])$(id)._upd&&$(id)._upd()}
+$("aClear").onclick=clearForm;
+for(const id of ["aFrom","aTo"]){const el=$(id),upd=()=>el.classList.toggle("empty",!el.value);el.addEventListener("input",upd);upd();el._upd=upd}
+$("aFilter").onchange=renderAdmin;$("aSearch").oninput=renderAdmin;
+$("aTest").onchange=()=>{testMode=$("aTest").checked;show()};
+$("aSave").onclick=async()=>{if(!db)return;const text=$("aText").value.trim();if(!text){$("aMsg").textContent="任务内容不能空。";return}
+ const from=$("aFrom").value,to=$("aTo").value;if(from&&to&&from>to){$("aMsg").textContent="结束日期不能早于开始日期。";return}
+ const old=editId&&(TASKS||[]).find(t=>t.id===editId);
+ const body={lv:$("aLv").value,text:text.slice(0,200),ev:$("aEv").value.trim().slice(0,20),from,to,on:old?old.on!==false:true,ts:Date.now()};
+ $("aSave").disabled=true;
+ try{await (editId?db.doc("tasks/"+editId):db.collection("tasks").doc()).set(body);$("aMsg").textContent=editId?"已保存修改。":"已添加，所有玩家马上能抽到。";clearForm()}
+ catch(e){$("aMsg").textContent=e&&e.code==="quota_exceeded"?"题库满了，删掉一些旧任务再加。":"保存失败，再试一次。"}
+ finally{$("aSave").disabled=false}};
+$("aList").onclick=async e=>{const b=e.target.closest("button");if(!b||!db)return;const id=b.dataset.id,t=(TASKS||[]).find(x=>x.id===id);if(!t)return;
+ if(b.dataset.a==="edit"){editId=id;$("aLv").value=t.lv;$("aText").value=t.text;$("aEv").value=t.ev;$("aFrom").value=t.from;$("aTo").value=t.to;$("aFrom")._upd();$("aTo")._upd();$("aSave").textContent="保存修改";$("aText").focus();return}
+ b.disabled=true;
+ try{if(b.dataset.a==="toggle")await db.doc("tasks/"+id).update({on:t.on===false});
+  else if(b.dataset.a==="del"){if(delArm!==id){delArm=id;renderAdmin();return}delArm=null;await db.doc("tasks/"+id).delete()}}
+ catch(err){$("aMsg").textContent="操作失败，再试一次。"}finally{b.disabled=false}};
+
+/* ---------- background music: original, played live by the page (no music files) ----------
+   A dreamy, slightly mischievous piece in D Lydian (the "magical" mode) at 72 bpm. Kept
+   simple: it moves through four 8-bar sections and never plays more than two parts at once:
+     1. soft pad alone   2. bells alone   3. pad + gentle bass   4. bells + gentle bass
+   The bells are sparse, with a soft echo and, now and then, a cheeky half-step grace note.
+   Spinning the ball plays a quick bell sparkle.
+   Browsers allow sound only after a tap or key, so it starts then. 🔊/🔇 turns it on/off
+   (remembered). It fades out while the tab is hidden. */
+const MKEY="trouble-music";
+let musicOn=(()=>{try{return localStorage.getItem(MKEY)!=="0"}catch(e){return true}})();
+let mctx=null,mMaster=null,mBus=null,mTimer=0,mNext=0,mStep=0,mPlaying=false;
+const M_STEP=60/72/2;                       /* one eighth note */
+const mhz=n=>440*Math.pow(2,(n-69)/12);
+/* chord per 2 bars (16 eighths): bass, pad voicing, bell notes (all MIDI numbers) */
+const M_CHORDS=[
+ {b:50,pad:[57,62,66,73],arp:[74,78,81,85,86,90]},   /* D maj7(9)  */
+ {b:52,pad:[56,59,64,68],arp:[76,80,83,86,88,92]},   /* E / D (the Lydian lift) */
+ {b:47,pad:[54,59,62,69],arp:[73,74,78,81,83,86]},   /* B m9 */
+ {b:43,pad:[55,59,62,66],arp:[73,74,78,79,83,85]}];  /* G maj7(#11) */
+const M_PAT=[0,2,4,3,1,4,2,5];             /* which bell note on each eighth of a bar */
+const M_HIT=[1,0,0,1,0,0,1,0];             /* which eighths ring: three gentle notes a bar */
+function mImpulse(ctx,sec){const n=ctx.sampleRate*sec,buf=ctx.createBuffer(2,n,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}return buf}
+function musicSetup(){
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+ mctx=new C();
+ const comp=mctx.createDynamicsCompressor();comp.connect(mctx.destination);
+ mMaster=mctx.createGain();mMaster.gain.value=0;mMaster.connect(comp);
+ mBus=mctx.createGain();mBus.connect(mMaster);
+ const verb=mctx.createConvolver();verb.buffer=mImpulse(mctx,3.2);
+ const wet=mctx.createGain();wet.gain.value=.45;verb.connect(wet);wet.connect(mMaster);
+ const dl=mctx.createDelay(1),fb=mctx.createGain(),tone=mctx.createBiquadFilter(),dwet=mctx.createGain();
+ dl.delayTime.value=M_STEP*3;fb.gain.value=.22;tone.type="lowpass";tone.frequency.value=2600;dwet.gain.value=.2;
+ dl.connect(tone);tone.connect(fb);fb.connect(dl);tone.connect(dwet);dwet.connect(mMaster);
+ mctx._verb=verb;mctx._delay=dl;return true}
+function mEnv(g,t,a,peak,hold,rel){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);
+ g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(0.0001,t+a+hold+rel)}
+function mPad(notes,t,dur){const f=mctx.createBiquadFilter();f.type="lowpass";f.frequency.value=1300;f.connect(mBus);f.connect(mctx._verb);
+ for(const n of notes)for(const det of [-7,7]){const o=mctx.createOscillator(),g=mctx.createGain();o.type="triangle";o.frequency.value=mhz(n);o.detune.value=det;
+  mEnv(g,t,1.6,.022,dur-1.6,2.2);o.connect(g);g.connect(f);o.start(t);o.stop(t+dur+2.4)}}
+function mBass(n,t,dur){const o=mctx.createOscillator(),g=mctx.createGain();o.type="sine";o.frequency.value=mhz(n-12);
+ mEnv(g,t,.08,.16,dur*.5,dur*.6);o.connect(g);g.connect(mBus);o.start(t);o.stop(t+dur*1.2)}
+function mBell(n,t,vel){for(const [mul,amp,dec] of [[1,1,1.8],[2,.22,.9],[3.01,.07,.5]]){
+  const o=mctx.createOscillator(),g=mctx.createGain();o.type="sine";o.frequency.value=mhz(n)*mul;
+  mEnv(g,t,.008,.075*vel*amp,0,dec);o.connect(g);g.connect(mBus);g.connect(mctx._delay);g.connect(mctx._verb);o.start(t);o.stop(t+dec+.1)}}
+function mPlayStep(step,t){const bar=Math.floor(step/8),i=step%8,ch=M_CHORDS[Math.floor(bar/2)%M_CHORDS.length];
+ const part=Math.floor(bar/8)%4,pad=part===0||part===2,bells=part===1||part===3,bass=part>=2;
+ if(pad&&step%16===0)mPad(ch.pad,t,M_STEP*16);
+ if(bass&&step%8===0)mBass(ch.b+(bar%4===1?7:0),t,M_STEP*8);
+ if(bells&&M_HIT[i]){
+  const k=(M_PAT[i]+(bar%2?1:0))%ch.arp.length,n=ch.arp[k],vel=.55+Math.random()*.45;
+  if(Math.random()<.06)mBell(n+1,t-.06,vel*.6);          /* the mischievous grace note */
+  mBell(n,t+(i%2?M_STEP*.08:0),vel)}}                   /* a touch of swing */
+function mSchedule(){while(mNext<mctx.currentTime+.5){mPlayStep(mStep,mNext);mNext+=M_STEP;mStep++}}
+function musicStart(){if(!mctx&&!musicSetup())return;
+ if(mctx.state!=="running")mctx.resume();
+ if(!mPlaying){mPlaying=true;mNext=mctx.currentTime+.1;clearInterval(mTimer);mTimer=setInterval(mSchedule,100)}
+ const t=mctx.currentTime;mMaster.gain.cancelScheduledValues(t);mMaster.gain.setValueAtTime(mMaster.gain.value,t);mMaster.gain.linearRampToValueAtTime(.55,t+3)}
+function musicStop(){if(!mctx||!mPlaying)return;const t=mctx.currentTime;
+ mMaster.gain.cancelScheduledValues(t);mMaster.gain.setValueAtTime(mMaster.gain.value,t);mMaster.gain.linearRampToValueAtTime(0,t+.8);
+ mPlaying=false;clearInterval(mTimer);setTimeout(()=>{if(!mPlaying&&mctx)mctx.suspend()},900)}
+function musicSparkle(){if(!mPlaying||!mctx)return;const t=mctx.currentTime+.02;
+ [74,76,78,80,81,83,85,86,88,90].forEach((n,i)=>mBell(n,t+i*.055,.5+i*.04))}
+function musicButton(){const b=$("musicsw");b.textContent=musicOn?"🔊":"🔇";b.setAttribute("aria-pressed",String(musicOn));
+ const label=musicOn?L("关掉背景音乐","Turn music off"):L("打开背景音乐","Turn music on");b.title=label;b.setAttribute("aria-label",label)}
+$("musicsw").onclick=e=>{e.stopPropagation();musicOn=!musicOn;try{localStorage.setItem(MKEY,musicOn?"1":"0")}catch(err){}
+ musicButton();if(musicOn)musicStart();else musicStop()};
+/* first tap or key anywhere starts it (if it's on) */
+const mFirst=()=>{if(musicOn&&!mPlaying)musicStart()};
+document.addEventListener("pointerdown",mFirst,{once:true});document.addEventListener("keydown",mFirst,{once:true});
+document.addEventListener("visibilitychange",()=>{if(!musicOn||!mctx)return;
+ if(document.hidden)musicStop();else musicStart()});
+{const sw=$("langsw").onclick;$("langsw").onclick=()=>{sw();musicButton()}}
+musicButton();
+
+/* ---------- automatic themes by date, like Let's Game ----------
+   Holidays and birthdays change the sky, the orbit ring colors, a moving layer (snow,
+   fireworks, lanterns, hearts, moon, bats, leaves or confetti), a banner and the host's
+   greeting. Birthdays and lunar dates come from /special-days.json (shared with Let's Game).
+   Preview any theme with ?theme=xmas|newyear|cny|valentine|midautumn|halloween|thanksgiving|birthday */
+const THEMES={
+ xmas:{fx:"snow",zh:"🎄 圣诞快乐！",en:"🎄 Merry Christmas!",host:["圣诞快乐！今天的麻烦，带一点雪花的味道。","Merry Christmas! Today's trouble comes with a little snow."]},
+ newyear:{fx:"fireworks",zh:"🎆 新年快乐！",en:"🎆 Happy New Year!",host:["新年快乐！新的一年，从一个新麻烦开始。","Happy New Year! A new year starts with a new trouble."]},
+ cny:{fx:"lanterns",zh:"🏮 春节快乐！",en:"🏮 Happy Lunar New Year!",host:["新年快乐！红灯笼都挂好了，来抽个开门红的麻烦吧。","Happy Lunar New Year! The lanterns are up. Draw a lucky trouble."]},
+ valentine:{fx:"hearts",zh:"💕 情人节快乐！",en:"💕 Happy Valentine's Day!",host:["情人节快乐！今天的麻烦，可能会让人心动。","Happy Valentine's Day! Today's trouble might make a heart skip."]},
+ midautumn:{fx:"moon",zh:"🥮 中秋快乐！",en:"🥮 Happy Mid-Autumn Festival!",host:["中秋快乐！月亮最圆的晚上，适合惹一点温柔的麻烦。","Happy Mid-Autumn Festival! The fullest moon of the year calls for a gentle trouble."]},
+ halloween:{fx:"bats",zh:"🎃 万圣节快乐！",en:"🎃 Happy Halloween!",host:["不给糖就捣蛋！今天的水晶球有点调皮。","Trick or treat! The crystal ball is feeling mischievous today."]},
+ thanksgiving:{fx:"leaves",zh:"🍂 感恩节快乐！",en:"🍂 Happy Thanksgiving!",host:["感恩节快乐！今天的麻烦，也许能让你谢谢某个人。","Happy Thanksgiving! Today's trouble might be a chance to thank someone."]},
+ birthday:{fx:"confetti"}};
+let theme=null,themeBday=null;
+const ymdOf=d=>ymd(d),addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const inWindow=(iso,before,after)=>{if(!iso)return false;const c=new Date(iso+"T00:00:00");return todayKey()>=ymdOf(addDays(c,-before))&&todayKey()<=ymdOf(addDays(c,after))};
+function holidayToday(sd){const d=new Date(),m=d.getMonth()+1,day=d.getDate(),y=d.getFullYear();
+ if(m===12&&day>=20&&day<=26)return"xmas";
+ if((m===12&&day===31)||(m===1&&day===1))return"newyear";
+ if(sd&&inWindow((sd.chineseNewYear||{})[y],1,7))return"cny";
+ if(m===2&&day>=12&&day<=14)return"valentine";
+ if(sd&&inWindow((sd.midAutumn||{})[y],2,1))return"midautumn";
+ if(m===10&&day>=25&&day<=31)return"halloween";
+ if(m===11){const w=new Date(y,10,1).getDay(),thu=(w<=4?5-w:12-w)+21;if(day===thu||day===thu+1)return"thanksgiving"}
+ return null}
+function bannerText(){if(!theme)return"";if(theme==="birthday"&&themeBday)return "🎂 "+L(themeBday.zh,themeBday.en);const t=THEMES[theme];return L(t.zh,t.en)}
+function hostText(){if(theme==="birthday"&&themeBday)return L(`🎂 ${themeBday.zh} 今天的麻烦是生日礼物，拆开看看？`,`🎂 ${themeBday.en} Today's trouble is a birthday present. Open it?`);const t=THEMES[theme];return L(t.host[0],t.host[1])}
+function applyTheme(greet){const bar=$("themebar");
+ if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme;
+ bar.hidden=!theme;bar.textContent=bannerText();startFx(theme?THEMES[theme].fx:null);
+ if(theme&&greet&&!usedToday())say({text:hostText(),tone:""})}
+function setTheme(t,b,greet){if(t===theme&&b===themeBday)return;theme=t;themeBday=b||null;applyTheme(greet)}
+{const sw=$("langsw").onclick;$("langsw").onclick=()=>{sw();if(theme){$("themebar").textContent=bannerText();if(!usedToday())say({text:hostText(),tone:""})}}}
+
+/* the moving layer */
+const fxc=$("fx"),fxx=fxc.getContext("2d");let fxKind=null,fxP=[],fxRAF=0,fxLast=0,fxBoom=0;
+const R=(a,b)=>a+Math.random()*(b-a),DPR=()=>window.devicePixelRatio||1;
+function fxSize(){fxc.width=innerWidth*DPR();fxc.height=innerHeight*DPR()}
+function fxSeed(){const W=fxc.width,H=fxc.height,k=DPR(),n=f=>Math.round(f*Math.min(1.6,innerWidth*innerHeight/900000));fxP=[];
+ if(fxKind==="snow")for(let i=0;i<n(110);i++)fxP.push({x:R(0,W),y:R(0,H),r:R(1.8,4.2)*k,v:R(15,45)*k,s:R(0,6.3)});
+ if(fxKind==="leaves")for(let i=0;i<n(26);i++)fxP.push({x:R(0,W),y:R(0,H),z:R(16,28)*k,v:R(25,55)*k,s:R(0,6.3),a:R(0,6.3),g:Math.random()<.5?"🍂":"🍁"});
+ if(fxKind==="hearts")for(let i=0;i<n(28);i++)fxP.push({x:R(0,W),y:R(0,H),z:R(12,24)*k,v:R(12,30)*k,s:R(0,6.3),g:Math.random()<.5?"💗":"💕"});
+ if(fxKind==="lanterns")for(let i=0;i<n(12);i++)fxP.push({x:R(0,W),y:R(0,H),z:R(22,36)*k,v:R(10,22)*k,s:R(0,6.3),g:"🏮"});
+ if(fxKind==="bats")for(let i=0;i<n(9);i++)fxP.push({x:R(0,W),y:R(.05*H,.6*H),z:R(18,30)*k,v:R(40,90)*k*(Math.random()<.5?1:-1),s:R(0,6.3),g:"🦇"});
+ if(fxKind==="moon")for(let i=0;i<n(40);i++)fxP.push({x:R(0,W),y:R(0,H),r:R(1,2.4)*k,v:R(8,22)*k,s:R(0,6.3)});
+ if(fxKind==="confetti")for(let i=0;i<n(80);i++)fxP.push({x:R(0,W),y:R(0,H),w:R(4,9)*k,h:R(6,12)*k,v:R(40,90)*k,s:R(0,6.3),a:R(0,6.3),c:["#ffd36b","#7fe9ff","#ff8fd6","#9b7bff","#6fe0a0"][i%5]})}
+function fxBurst(){const W=fxc.width,H=fxc.height,cx0=R(.15*W,.85*W),cy0=R(.1*H,.45*H),c=["#ffd36b","#ff8fd6","#7fe9ff","#ffffff"][(Math.random()*4)|0];
+ for(let i=0;i<46;i++){const a=i/46*6.283,sp=R(60,170)*DPR();fxP.push({x:cx0,y:cy0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:R(1.1,1.8),c})}}
+function fxDraw(dt,t){const W=fxc.width,H=fxc.height,k=DPR();fxx.clearRect(0,0,W,H);
+ if(fxKind==="moon"){const mx=W*.84,my=H*.16,mr=Math.min(W,H)*.075;const g=fxx.createRadialGradient(mx,my,mr*.2,mx,my,mr*2.6);
+  g.addColorStop(0,"rgba(255,236,180,.55)");g.addColorStop(.4,"rgba(255,220,140,.15)");g.addColorStop(1,"rgba(255,220,140,0)");fxx.fillStyle=g;fxx.beginPath();fxx.arc(mx,my,mr*2.6,0,6.283);fxx.fill();
+  const m=fxx.createRadialGradient(mx-mr*.3,my-mr*.3,mr*.1,mx,my,mr);m.addColorStop(0,"#fff8de");m.addColorStop(1,"#f3d58c");fxx.fillStyle=m;fxx.beginPath();fxx.arc(mx,my,mr,0,6.283);fxx.fill()}
+ if(fxKind==="fireworks"){fxBoom-=dt;if(fxBoom<=0&&dt>0){fxBurst();fxBoom=R(.7,1.5)}
+  fxP=fxP.filter(p=>(p.t+=dt)<p.life);for(const p of fxP){p.vy+=60*k*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;
+   fxx.globalAlpha=Math.max(0,1-p.t/p.life);fxx.fillStyle=p.c;fxx.beginPath();fxx.arc(p.x,p.y,1.8*k,0,6.283);fxx.fill()}fxx.globalAlpha=1;return}
+ for(const p of fxP){
+  if(fxKind==="snow"||fxKind==="moon"){p.y+=p.v*dt;p.x+=Math.sin(t/1400+p.s)*.3*k;if(p.y>H+5){p.y=-5;p.x=R(0,W)}
+   fxx.globalAlpha=fxKind==="moon"?.7:.9;fxx.fillStyle=fxKind==="moon"?"#ffd98a":"#fff";if(fxKind==="snow"){fxx.shadowColor="rgba(255,255,255,.9)";fxx.shadowBlur=6*k}
+   fxx.beginPath();fxx.arc(p.x,p.y,p.r,0,6.283);fxx.fill();fxx.shadowBlur=0}
+  else if(fxKind==="confetti"){p.y+=p.v*dt;p.a+=dt*3;p.x+=Math.sin(t/900+p.s)*.6*k;if(p.y>H+10){p.y=-10;p.x=R(0,W)}
+   fxx.save();fxx.translate(p.x,p.y);fxx.rotate(p.a);fxx.scale(1,Math.cos(p.a*1.3));fxx.fillStyle=p.c;fxx.fillRect(-p.w/2,-p.h/2,p.w,p.h);fxx.restore()}
+  else{const up=fxKind==="hearts"||fxKind==="lanterns";
+   if(fxKind==="bats"){p.x+=p.v*dt;p.y+=Math.sin(t/500+p.s)*.4*k;if(p.x>W+40)p.x=-40;if(p.x<-40)p.x=W+40}
+   else{p.y+=(up?-1:1)*p.v*dt;p.x+=Math.sin(t/1600+p.s)*.4*k;if(up&&p.y<-40){p.y=H+40;p.x=R(0,W)}if(!up&&p.y>H+40){p.y=-40;p.x=R(0,W)}}
+   fxx.save();fxx.translate(p.x,p.y);if(fxKind==="leaves")fxx.rotate(p.a+=dt*.8);if(fxKind==="bats")fxx.scale(p.v<0?-1:1,.75+.25*Math.abs(Math.sin(t/120+p.s)));
+   fxx.globalAlpha=fxKind==="hearts"?.75:.9;fxx.font=`${p.z}px serif`;fxx.textAlign="center";fxx.textBaseline="middle";fxx.fillText(p.g,0,0);fxx.restore()}}
+ fxx.globalAlpha=1}
+function fxLoop(now){const dt=Math.min(.05,(now-fxLast)/1000);fxLast=now;fxDraw(dt,now);fxRAF=requestAnimationFrame(fxLoop)}
+function startFx(kind){cancelAnimationFrame(fxRAF);fxKind=kind;fxSize();fxx.clearRect(0,0,fxc.width,fxc.height);if(!kind)return;fxSeed();
+ if(reduce){if(kind==="fireworks"){fxBurst();for(const p of fxP){p.x+=p.vx*.45;p.y+=p.vy*.45;p.t=.3}}fxDraw(0,0);return}
+ fxLast=performance.now();fxRAF=requestAnimationFrame(fxLoop)}
+addEventListener("resize",()=>{if(fxKind)startFx(fxKind)});
+
+/* pick today's theme: fixed holidays now, then birthdays and lunar dates once the shared list loads */
+{const q=new URLSearchParams(location.search).get("theme"),forced=q&&THEMES[q]?q:null;
+ if(forced)setTheme(forced,forced==="birthday"?{zh:"祝 Yun 生日快乐！",en:"Happy Birthday Yun!"}:null,true);
+ else{setTheme(holidayToday(null),null,true);
+  fetch("/special-days.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(sd=>{if(!sd)return;
+   const md=todayKey().slice(5),b=(sd.birthdays||[]).find(x=>x&&x.date===md&&typeof x.en==="string"&&typeof x.zh==="string");
+   if(b)setTheme("birthday",{zh:String(b.zh).slice(0,60),en:String(b.en).slice(0,60)},true);else setTheme(holidayToday(sd),null,true)}).catch(()=>{})}}
+
+/* ---------- connect: shared task library + per-player progress ---------- */
+(async()=>{
+ let user=null;try{user=await claude.use("user")}catch(e){}
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){setSync(STANDALONE?["进度保存在这台设备的浏览器里。","Progress is saved in this device's browser."]:["没登录或不能连接，进度只存在这台设备，题库用内置版本。","Not signed in or can't connect: progress stays on this device and the built-in task list is used."]);return}
+ const tmr=setTimeout(()=>{if(TASKS===null)$("sync").textContent="题库暂时连不上，先用内置题库。"},10000);
+ db.collection("tasks").limit(1000).onSnapshot(sn=>{clearTimeout(tmr);
+  TASKS=sn.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.text&&NAME[t.lv]).map(t=>({id:t.id,lv:String(t.lv),text:String(t.text),ev:String(t.ev||""),from:String(t.from||""),to:String(t.to||""),on:t.on!==false}));
+  show();renderAdmin()},()=>{clearTimeout(tmr);$("sync").textContent="题库连接中断，先用内置题库。"});
+ const uid=user?await user.id():null;
+ if(uid){const ref=db.doc("data/users/"+uid+"/progress");
+  try{const g=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),10000))]);
+   progRef=ref;
+   if(g.exists){const remote=clean(g.data());if(!st.done.length||remote.done.length>=st.done.length)st=remote;save();show()}else save();
+   $("sync").textContent="进度已同步到你的账号，换设备也不会丢。"}
+  catch(e){$("sync").textContent="进度暂时只存在这台设备。"}}
+ else $("sync").textContent="进度只存在这台设备。";
+ try{canAdmin=user?(await user.canEdit())===true:false}catch(e){canAdmin=false}
+ if(canAdmin){$("admin").hidden=false;$("resetRow").hidden=false;renderAdmin()}
+})();
+}
+</script>
+</body>
+</html>

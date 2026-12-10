@@ -1,8 +1,10 @@
+import { lookup } from '../utils/lookup';
 import React, { useState, useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
 import { ViewState } from '../types';
 import { TYPOGRAPHY, COLORS } from '../styles';
 import { Language } from '../App';
+import { useWeather } from './weather/WeatherContext';
 
 interface NavRowProps {
   label: string;
@@ -12,7 +14,7 @@ interface NavRowProps {
 
 const NavRow: React.FC<NavRowProps> = ({ label, onClick, viewText }) => (
   <div
-    className={`group flex flex-col md:flex-row md:items-center justify-between border-b border-transparent hover:border-gray-100 pb-2 ${TYPOGRAPHY.link}`}
+    className={`group flex flex-col md:flex-row md:items-center justify-between pb-4 px-2 -mx-2 transition-all ${TYPOGRAPHY.link}`}
     onClick={onClick}
   >
     <span
@@ -29,7 +31,7 @@ const NavRow: React.FC<NavRowProps> = ({ label, onClick, viewText }) => (
       </span>
       <ArrowRight
         size={20}
-        className="ml-2 transform group-hover:translate-x-1 transition-transform"
+        className="ml-2 transform group-hover:translate-x-1 transition-all"
       />
     </div>
   </div>
@@ -38,26 +40,50 @@ const NavRow: React.FC<NavRowProps> = ({ label, onClick, viewText }) => (
 interface ContactRowProps {
   label: string;
   value: string;
-  href: string;
+  href?: string;
   className?: string;
 }
 
-const ContactRow: React.FC<ContactRowProps> = ({ label, value, href, className = '' }) => (
-  <div
-    className={`flex flex-col md:flex-row md:items-center justify-between border-transparent hover:border-gray-100 pb-2 ${className}`}
-  >
-    <span data-wobble-target className={`inline-block ${TYPOGRAPHY.navSubItem} ${COLORS.gray500}`}>
-      {label}
-    </span>
-    <a
-      data-wobble-target
-      href={href}
-      className={`inline-block ${TYPOGRAPHY.navSubItem} ${COLORS.gray400} hover:text-gray-800 hover:underline decoration-coral decoration-1 underline-offset-8 transition-all mt-2 md:mt-0`}
+const ContactRow: React.FC<ContactRowProps> = ({ label, value, href, className = '' }) => {
+  const [copied, setCopied] = React.useState(false);
+
+  const handleCopy = () => {
+    void navigator.clipboard.writeText(value).then(() => {
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    });
+  };
+
+  return (
+    <div
+      className={`group flex flex-col md:flex-row md:items-center justify-between pb-4 px-2 -mx-2 transition-all ${className}`}
     >
-      {value}
-    </a>
-  </div>
-);
+      <span data-wobble-target className={`inline-block ${TYPOGRAPHY.navSubItem} ${COLORS.gray500}`}>
+        {label}
+      </span>
+      {href ? (
+        <a
+          data-wobble-target
+          href={href}
+          onClick={handleCopy}
+          className={`inline-block ${TYPOGRAPHY.navSubItem} ${COLORS.gray400} hover:text-gray-800 hover:underline decoration-coral decoration-1 underline-offset-8 transition-all mt-2 md:mt-0`}
+        >
+          {copied ? 'Copied!' : value}
+        </a>
+      ) : (
+        <button
+          data-wobble-target
+          onClick={handleCopy}
+          className={`inline-block ${TYPOGRAPHY.navSubItem} ${COLORS.gray400} hover:text-gray-800 hover:underline decoration-coral decoration-1 underline-offset-8 transition-all mt-2 md:mt-0 cursor-pointer`}
+        >
+          {copied ? 'Copied!' : value}
+        </button>
+      )}
+    </div>
+  );
+};
 
 interface HomeProps {
   onNavigate: (view: ViewState) => void;
@@ -65,13 +91,14 @@ interface HomeProps {
 }
 
 const Home: React.FC<HomeProps> = ({ onNavigate, language }) => {
+  const { weather } = useWeather();
   const [currentTime, setCurrentTime] = useState('');
 
   const text = {
     en: {
       design: 'Design',
       video: 'Video',
-      photography: 'Photography',
+      photography: 'Gallery',
       sendEmail: 'Send Email',
       call: 'Call, text, WhatsApp',
       location: 'Currently based in Seattle, WA',
@@ -80,7 +107,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate, language }) => {
     zh: {
       design: '设计',
       video: '影片',
-      photography: '摄影',
+      photography: '画廊',
       sendEmail: '发送邮件',
       call: '电话、短信、WhatsApp',
       location: '目前在西雅图',
@@ -88,7 +115,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate, language }) => {
     },
   };
 
-  const t = text[language];
+  const t = lookup(text, language);
 
   useEffect(() => {
     const updateTime = () => {
@@ -114,10 +141,10 @@ const Home: React.FC<HomeProps> = ({ onNavigate, language }) => {
   return (
     <div
       id="home-root"
-      className="flex flex-col justify-end space-y-8 md:space-y-10 w-full min-h-[40vh]"
+      className="flex flex-col justify-center space-y-8 md:space-y-10 w-full min-h-[40vh]"
     >
       {/* Navigation and Contact Rows */}
-      <div className="flex flex-col space-y-4">
+      <div className="flex flex-col space-y-6">
         <NavRow
           label={t.design}
           onClick={() => {
@@ -146,7 +173,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate, language }) => {
           href="mailto:Yunwustudio@gmail.com"
         />
         <ContactRow label={t.call} value="+1 4258372524" href="tel:+14258372524" />
-        <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-transparent pb-2">
+        <div className="group flex flex-col md:flex-row md:items-center justify-between pb-4 transition-all">
           <span
             data-wobble-target
             className={`inline-block ${TYPOGRAPHY.navSubItem} ${COLORS.gray500}`}
@@ -155,9 +182,14 @@ const Home: React.FC<HomeProps> = ({ onNavigate, language }) => {
           </span>
           <span
             data-wobble-target
-            className={`inline-block ${TYPOGRAPHY.navSubItem} ${COLORS.coral} font-mono mt-2 md:mt-0`}
+            className={`inline-flex items-center gap-1.5 ${TYPOGRAPHY.navSubItem} ${COLORS.coral} font-mono mt-2 md:mt-0`}
           >
             {currentTime}
+            {weather.isDay ? (
+              <Sun size={16} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Moon size={16} strokeWidth={2} aria-hidden="true" />
+            )}
           </span>
         </div>
       </div>

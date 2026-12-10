@@ -1,3 +1,4 @@
+import { lookup } from '../utils/lookup';
 import React, { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -47,9 +48,9 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
       clickToLearn: 'Click to learn more',
       faqs: [
         {
-          question: 'How long does a project take?',
+          question: 'What can you help with?',
           answer:
-            "Short ones: 2 weeks to nail it. Longer epics: up to 6 months for perfection. Rush jobs? I got you – let's chat!",
+            "Consulting, interactive web projects, design (UI/UX, websites, apps and branding), video and photography. I've worked across health, government, e-commerce, automotive, insurance... you name it, I've probably designed for it!",
         },
         {
           question: "What's the price?",
@@ -57,14 +58,24 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
             "Depends on the scope, but I aim for fair and transparent. We talk details first, then I quote something you'll love.",
         },
         {
+          question: 'How long does a project take?',
+          answer:
+            "Short ones: 2 weeks to nail it. Longer epics: up to 6 months for perfection. Rush jobs? I got you – let's chat!",
+        },
+        {
+          question: 'How do we start working together?',
+          answer:
+            "Send a few lines about your goals to Yunwustudio@gmail.com. We'll chat about what you need, I'll come back with a plan and a quote, and once it feels right, we kick off!",
+        },
+        {
+          question: 'Do you work in English and Chinese?',
+          answer:
+            'Yes! We can talk, write and design in English or Chinese, whichever suits you and your audience best.',
+        },
+        {
           question: 'Can we collaborate remotely?',
           answer:
             "Absolutely! Tools like Figma, Zoom... or even coffee chats via video. I'm flexible across countries.",
-        },
-        {
-          question: 'What categories do you cover?',
-          answer:
-            "Health, government, e-commerce, automotive, insurance... you name it, I've probably designed for it!",
         },
       ],
     },
@@ -99,26 +110,36 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
       clickToLearn: '点击了解更多',
       faqs: [
         {
-          question: '项目需要多长时间？',
-          answer: '短期项目：2周完成。长期项目：最多6个月以达到完美。急活？我能搞定——让先我们聊聊！',
+          question: '你可以帮我做什么？',
+          answer:
+            '咨询、互动网页项目、设计（UI/UX、网站、App 和品牌）、影片和摄影。健康、政府、电子商务、汽车、保险……你能想到的，我可能都设计或接触过！',
         },
         {
           question: '价格是多少？',
           answer: '取决于范围，但我们追求公平和透明。我们先谈细节，然后我会给您一个满意的报价。',
         },
         {
-          question: '我们可以远程协作吗？',
-          answer: '当然！使用但不限于Figma、Zoom等工具，或视频咖啡聊天。我在各国都很灵活。',
+          question: '项目需要多长时间？',
+          answer: '短期项目：2周完成。长期项目：最多6个月以达到完美。急活？我能搞定——让先我们聊聊！',
         },
         {
-          question: '您涵盖哪些类别？',
-          answer: '健康、政府、电子商务、汽车、保险……你能想到的，我可能都设计或接触过！',
+          question: '怎么开始合作？',
+          answer:
+            '把你的目标简单写几句，发到 Yunwustudio@gmail.com。我们先聊聊你的需要，我会给你一个计划和报价，觉得合适就开工！',
+        },
+        {
+          question: '你可以用中文和英文合作吗？',
+          answer: '可以！我们可以用中文或英文沟通、写作和设计，看哪种最适合你和你的受众。',
+        },
+        {
+          question: '我们可以远程协作吗？',
+          answer: '当然！使用但不限于Figma、Zoom等工具，或视频咖啡聊天。我在各国都很灵活。',
         },
       ],
     },
   };
 
-  const t = content[language];
+  const t = lookup(content, language);
 
   // Double the phases to get 10 cards total
   const doublePhases = [...t.phases, ...t.phases];
@@ -139,8 +160,10 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
         <h2 className={`text-4xl md:text-5xl font-serif ${COLORS.coral}`}>{t.ourJourney}</h2>
       </div>
 
-      {/* 3D Three.js Orbital Container */}
-      <div className="relative w-full h-150 md:h-175 mb-24">
+      {/* 3D Perspective Container */}
+      <div className="perspective" style={{ perspective: '1200px' }}>
+        {/* 3D Three.js Orbital Container */}
+        <div className="relative w-full h-150 md:h-175 mb-24" style={{ transform: 'translateZ(0)', transformStyle: 'preserve-3d' }}>
         <Canvas camera={{ position: [0, 0, 12], fov: 50 }} style={{ background: 'transparent' }}>
           {/* Simple lighting */}
           <ambientLight intensity={0.6} />
@@ -156,11 +179,12 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
           <OrbitControls
             enablePan={false}
             enableZoom={true}
-            minDistance={8}
-            maxDistance={20}
+            minDistance={3}
+            maxDistance={50}
             autoRotate={false}
           />
         </Canvas>
+      </div>
       </div>
 
       {/* FAQ Section */}
@@ -168,14 +192,26 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
         <h2 className={`text-3xl md:text-4xl font-serif ${COLORS.coral} mb-8 text-center`}>FAQ</h2>
         <div className="space-y-6 max-w-3xl mx-auto">
           {t.faqs.map((faq, index) => (
-            <div key={index} className="border-b border-gray-200 pb-6 last:border-b-0">
-              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray900} mb-3`}>
+            <div key={index} className="border-b border-gray-200 dark:border-dark-border pb-6 last:border-b-0">
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
                 {faq.question}
               </h3>
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{faq.answer}</p>
             </div>
           ))}
         </div>
+        <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600} text-center mt-8`}>
+          {language === 'en' ? 'Still have a question? ' : '还有问题？'}
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new Event('yw:open-chat'));
+            }}
+            className="text-coral hover:underline font-bold italic cursor-pointer"
+          >
+            {language === 'en' ? 'Ask my AI assistant' : '问问我的 AI 助手'}
+          </button>
+        </p>
       </div>
     </div>
   );
