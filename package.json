@@ -41,7 +41,7 @@
     "prettier": "^3.10.2",
     "react-router-dom": "^7.9.6",
     "tailwindcss": "^4.1.18",
-    "typescript": "~5.8.2",
+    "typescript": "~7.0.2",
     "typescript-eslint": "^8.75.0",
     "vite": "^6.2.0"
   }
